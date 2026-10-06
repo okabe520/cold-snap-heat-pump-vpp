@@ -61,12 +61,12 @@ Comfort flexibility is an explicit resource with a cost. The preferred indoor te
 
 For the current α = 0.4 configuration, the MPC objective is
 
-$$
+```math
 J = \alpha\frac{z}{P_{\mathrm{ref}}}
   + (1-\alpha)\frac{1}{H}\sum_{k=1}^{H}
     \left(\frac{T_{k}-21^\circ\mathrm{C}}{1^\circ\mathrm{C}}\right)^2,
 \qquad z\geq P_{\mathrm{heating},k}.
-$$
+```
 
 Here, $z$ bounds total heating electric power over the horizon, and $P_{\mathrm{ref}}$ is each house type's frozen Fixed-baseline peak. The penalty uses predicted interval-end temperatures. The controller trades peak power against deviation from the preferred temperature while preserving hard comfort constraints. Energy is reported separately and is not an additional objective term. SLSQP, its numerical settings, and the absence of ramp or terminal constraints remain unchanged.
 
