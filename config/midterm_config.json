@@ -1,0 +1,194 @@
+{
+  "model_role": "Dummy / placeholder; not EnergyPlus or a trained surrogate",
+  "alpha": 0.4,
+  "simple_setback_c": 0.485,
+  "initial_temperature_c": 21.0,
+  "prediction_steps": 24,
+  "evaluation_steps": 24,
+  "dt_hours": 0.25,
+  "heating_setpoint_mode": "optimized for MPC",
+  "hvac_available": true,
+  "cooling_setpoint_c": 26.0,
+  "power_limit": "unsupported",
+  "compressor_command": "unsupported",
+  "p_ref_kw": {
+    "A": 5.119625621526763,
+    "B": 3.5197426147996493,
+    "C": 2.079847908745247,
+    "D": 2.6933751119068936
+  },
+  "archetypes": {
+    "A": {
+      "experiment": {
+        "dt_hours": 0.25,
+        "steps": 24,
+        "comfort_min_c": 20.0,
+        "comfort_max_c": 22.0,
+        "baseline_reference_c": 21.0,
+        "initial_temperature_c": 21.0,
+        "control_min_c": 19.0,
+        "control_max_c": 23.0,
+        "ramp_limit_per_step": null,
+        "terminal_min_c": null,
+        "feasibility_tolerance": 1e-06,
+        "solver_ftol": 1e-09,
+        "solver_maxiter": 600,
+        "weather_anchor_hours": [
+          0.0,
+          1.5,
+          3.0,
+          4.5,
+          6.0
+        ],
+        "weather_anchor_c": [
+          -8.0,
+          -10.0,
+          -12.0,
+          -15.0,
+          -13.0
+        ]
+      },
+      "parameters": {
+        "thermal_capacitance_kwh_per_k": 3.0,
+        "heat_loss_kw_per_k": 0.32,
+        "controller_gain_kw_thermal_per_k": 3.0,
+        "max_electric_power_kw": 8.0,
+        "cop_at_minus8": 2.5,
+        "cop_slope_per_c": 0.07,
+        "cop_min": 1.4,
+        "cop_max": 3.5
+      },
+      "weight": 0.25,
+      "adoption": 1.0
+    },
+    "B": {
+      "experiment": {
+        "dt_hours": 0.25,
+        "steps": 24,
+        "comfort_min_c": 20.0,
+        "comfort_max_c": 22.0,
+        "baseline_reference_c": 21.0,
+        "initial_temperature_c": 21.0,
+        "control_min_c": 19.0,
+        "control_max_c": 23.0,
+        "ramp_limit_per_step": null,
+        "terminal_min_c": null,
+        "feasibility_tolerance": 1e-06,
+        "solver_ftol": 1e-09,
+        "solver_maxiter": 600,
+        "weather_anchor_hours": [
+          0.0,
+          1.5,
+          3.0,
+          4.5,
+          6.0
+        ],
+        "weather_anchor_c": [
+          -8.0,
+          -10.0,
+          -12.0,
+          -15.0,
+          -13.0
+        ]
+      },
+      "parameters": {
+        "thermal_capacitance_kwh_per_k": 4.0,
+        "heat_loss_kw_per_k": 0.22,
+        "controller_gain_kw_thermal_per_k": 3.0,
+        "max_electric_power_kw": 8.0,
+        "cop_at_minus8": 2.5,
+        "cop_slope_per_c": 0.07,
+        "cop_min": 1.4,
+        "cop_max": 3.5
+      },
+      "weight": 0.25,
+      "adoption": 1.0
+    },
+    "C": {
+      "experiment": {
+        "dt_hours": 0.25,
+        "steps": 24,
+        "comfort_min_c": 20.0,
+        "comfort_max_c": 22.0,
+        "baseline_reference_c": 21.0,
+        "initial_temperature_c": 21.0,
+        "control_min_c": 19.0,
+        "control_max_c": 23.0,
+        "ramp_limit_per_step": null,
+        "terminal_min_c": null,
+        "feasibility_tolerance": 1e-06,
+        "solver_ftol": 1e-09,
+        "solver_maxiter": 600,
+        "weather_anchor_hours": [
+          0.0,
+          1.5,
+          3.0,
+          4.5,
+          6.0
+        ],
+        "weather_anchor_c": [
+          -8.0,
+          -10.0,
+          -12.0,
+          -15.0,
+          -13.0
+        ]
+      },
+      "parameters": {
+        "thermal_capacitance_kwh_per_k": 5.0,
+        "heat_loss_kw_per_k": 0.13,
+        "controller_gain_kw_thermal_per_k": 3.0,
+        "max_electric_power_kw": 8.0,
+        "cop_at_minus8": 2.5,
+        "cop_slope_per_c": 0.07,
+        "cop_min": 1.4,
+        "cop_max": 3.5
+      },
+      "weight": 0.25,
+      "adoption": 1.0
+    },
+    "D": {
+      "experiment": {
+        "dt_hours": 0.25,
+        "steps": 24,
+        "comfort_min_c": 20.0,
+        "comfort_max_c": 22.0,
+        "baseline_reference_c": 21.0,
+        "initial_temperature_c": 21.0,
+        "control_min_c": 19.0,
+        "control_max_c": 23.0,
+        "ramp_limit_per_step": null,
+        "terminal_min_c": null,
+        "feasibility_tolerance": 1e-06,
+        "solver_ftol": 1e-09,
+        "solver_maxiter": 600,
+        "weather_anchor_hours": [
+          0.0,
+          1.5,
+          3.0,
+          4.5,
+          6.0
+        ],
+        "weather_anchor_c": [
+          -8.0,
+          -10.0,
+          -12.0,
+          -15.0,
+          -13.0
+        ]
+      },
+      "parameters": {
+        "thermal_capacitance_kwh_per_k": 4.0,
+        "heat_loss_kw_per_k": 0.22,
+        "controller_gain_kw_thermal_per_k": 3.0,
+        "max_electric_power_kw": 8.0,
+        "cop_at_minus8": 3.0,
+        "cop_slope_per_c": 0.04,
+        "cop_min": 1.8,
+        "cop_max": 4.0
+      },
+      "weight": 0.25,
+      "adoption": 1.0
+    }
+  }
+}

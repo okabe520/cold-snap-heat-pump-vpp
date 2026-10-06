@@ -1,0 +1,24 @@
+# Installed environments, generated caches and local tools
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.matplotlib_cache/
+verification/.matplotlib_cache/
+fontlist-*.json
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.log
+*.zip
+.env
+.env.*
+# Accepted results, figures and required inputs are intentionally tracked.

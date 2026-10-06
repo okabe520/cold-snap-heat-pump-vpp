@@ -1,0 +1,34 @@
+{
+  "status": "READY TO PUSH",
+  "freeze_review": "READY",
+  "privacy_audit": "PASS",
+  "external_project_dependency": "NONE",
+  "secrets_or_personal_path_findings": [],
+  "core_tests": {
+    "all_passed": true,
+    "test_count": 7,
+    "default_entry_without_mplconfigdir": "PASS",
+    "clean_copy_tests": "PASS",
+    "repository_root_tests": "PASS",
+    "environment_check": "Python 3.12.14; NumPy 2.5.3; SciPy 1.18.1; Matplotlib 3.11.2",
+    "fixture_summary_fields": 69,
+    "fixture_trajectory_arrays": 45,
+    "max_diff": 0.0,
+    "freeze_review": "READY"
+  },
+  "frozen_expected_fixture_unchanged": true,
+  "configuration_unchanged": true,
+  "numeric_processed_inputs_unchanged": true,
+  "algorithm_and_model_modules_unchanged": 23,
+  "source_freeze_payload_unchanged": 56,
+  "readme_words": 1826,
+  "readme_relative_figures": [
+    "results/figures/02_heating_power.png",
+    "results/figures/03_portfolio_total.png",
+    "results/figures/04_indoor_comfort.png"
+  ],
+  "repository_intended_visibility": "private",
+  "collaborators_added": false,
+  "license_assigned": false,
+  "changes": "Project-local font cache; English landing page; privacy/Git packaging only."
+}

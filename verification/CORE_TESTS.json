@@ -1,0 +1,12 @@
+{
+  "all_passed": true,
+  "test_count": 7,
+  "default_entry_without_mplconfigdir": "PASS",
+  "clean_copy_tests": "PASS",
+  "repository_root_tests": "PASS",
+  "environment_check": "Python 3.12.14; NumPy 2.5.3; SciPy 1.18.1; Matplotlib 3.11.2",
+  "fixture_summary_fields": 69,
+  "fixture_trajectory_arrays": 45,
+  "max_diff": 0.0,
+  "freeze_review": "READY"
+}

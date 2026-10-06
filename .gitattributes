@@ -1,0 +1,3 @@
+# Preserve frozen source/input bytes across client line-ending settings.
+* -text
+*.png binary
