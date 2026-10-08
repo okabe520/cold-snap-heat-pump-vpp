@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-07",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "isolation": "Fresh virtual environment, system site packages disabled, PYTHONPATH empty; pinned installed distributions copied into the environment, independent archive copy",
+    "fresh_pypi_install_tested": false
+  },
+  "core_tests": {
+    "passed": 7,
+    "failed": 0,
+    "complete_original_regression": {
+      "all_passed": true,
+      "absolute_tolerance": 1e-06,
+      "maximum_absolute_difference": 0.0,
+      "trajectory_arrays_compared": 45,
+      "summary_fields_compared": 69,
+      "parameter_selection": false
+    }
+  },
+  "supplemental_reproduction": {
+    "absolute_tolerance": 1e-06,
+    "checks": {
+      "weather_and_background": "PASS: 48 H0 / 336 weather phases, raw ISNE values, NOAA midpoint interpolation and RECS formula; original timezone semantics remain assumptions",
+      "candidate_audit": "PASS: 96/96 feasible candidates and objective dominance; no claim of global optimality",
+      "event_aligned": "PASS: 96 shortened-horizon solves, 16 same-state probes, unified summary and Old Finite reference",
+      "timing": "PASS: 21 strategies, all 2016 executed intervals and nine summary metrics each",
+      "comfort_matched": "PASS: all 756 records / 5385 numeric fields; selection by RMS only; provenance JSON digest excluded"
+    },
+    "maximum_absolute_difference": 3.552713678800501e-15,
+    "all_passed": true
+  },
+  "figure_pack": {
+    "png": 12,
+    "svg": 12,
+    "main": 8,
+    "backup": 4,
+    "regenerated_all": true,
+    "frozen_png_pixel_identity": true
+  },
+  "source_integrity": {
+    "runtime_byte_identity_with_existing_repo": true,
+    "formal_csv_byte_identity_with_frozen_sources": true,
+    "raw_snapshot_hashes_verified": 4,
+    "noaa_lossless_gzip_original_sha_verified": true,
+    "compressed_reader_data_reverification": "PASS"
+  },
+  "privacy": {
+    "secret_pattern_scan": "PASS",
+    "personal_absolute_path_scan": "PASS",
+    "environment_cache_temporary_inventory": "PASS",
+    "public_demo_key_placeholder_only": true
+  },
+  "unreproducible_formal_experiments": [],
+  "limitations": [
+    "Fresh installation from PyPI not executed; isolated installed-distribution environment tested.",
+    "Historical source downloader scripts preserved for provenance, not current standalone download entry points.",
+    "EIA/NOAA official timestamp semantics remain unverified assumptions.",
+    "Background is ISNE demand-shaped, RECS-scaled residential proxy, not measured 2026 residential non-heating demand.",
+    "Dummy physics; no integrated validated real House/HVAC surrogate or whole ISO-NE peak reduction claim.",
+    "Comfort-matched support is preliminary, three cases, population RMS only."
+  ],
+  "final_ref": "midterm-final^{commit}"
+}

@@ -1,3 +1,5 @@
+> Historical original-freeze document. For final scope and reproduction, see [README](README.md) and [final report](MIDTERM_FINAL_ARCHIVE_REPORT.md).
+
 # MIDTERM TECHNICAL STATUS
 
 | 状态 | 当前内容 |

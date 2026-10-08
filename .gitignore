@@ -22,3 +22,4 @@ desktop.ini
 .env
 .env.*
 # Accepted results, figures and required inputs are intentionally tracked.
+.reproduction/

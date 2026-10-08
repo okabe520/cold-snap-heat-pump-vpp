@@ -1,3 +1,5 @@
+> Historical original-freeze document. For final scope and reproduction, see [README](README.md) and [final report](MIDTERM_FINAL_ARCHIVE_REPORT.md).
+
 # KEEP LIST
 
 Repository snapshot files only; caches, local logs, environments and ZIPs are untracked.

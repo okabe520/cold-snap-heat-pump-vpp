@@ -1,3 +1,5 @@
+> Historical original-freeze document. For final scope and reproduction, see [README](README.md) and [final report](MIDTERM_FINAL_ARCHIVE_REPORT.md).
+
 # ENVIRONMENT
 
 验收使用 Python 3.12.14，NumPy 2.5.3，SciPy 1.18.1，Matplotlib 3.11.2。requirements.txt 只列三项直接依赖；其传递依赖由 pip 自动安装。没有复制任何 Python 环境或 package。

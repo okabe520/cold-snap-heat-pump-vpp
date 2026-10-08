@@ -1,20 +1,11 @@
-# SOURCE PROVENANCE
+# Final Midterm Source Provenance
 
-本仓库仅来源于本地 MIDTERM_OPTIMIZER_FREEZE。完整开发历史在本地单独保留，不属于仓库内容。
+The original freeze is represented by `runtime/`, `config/`, `data/frozen_inputs.json`, `results/`, tests and interface documentation. Supplemental formal outcomes are in `research/`; the PPT pack is in `figures/`. Numerical source files were copied byte for byte. Documentation received relative-link adaptations only; runtime and numerical configuration remain unchanged.
 
-当前来源：`outputs/cold_snap_interface_demo`，已经验收并封存的 Optimization-Side Interface Refactor 阶段。本包只抽取当前运行链和正式结果，未修改源项目。
+NOAA LCD, EIA ISNE and RECS snapshots appear once under `data/source_cache/raw/`, with the original source manifest. The EIA `DEMO_KEY` is a public placeholder, not a private credential. Historical preparation code is lineage evidence and is not required to reproduce experiments offline. H0 forecasts are in `data/h0_predictions/`; the Old Finite reference is in `data/old_finite/`.
 
-| 类别 | 来源与处理 |
-|---|---|
-| 标准运行模块 | DynamicHouseModel 契约、动态控制器／MPC／rollout／runner、Dummy Adapter／Provider、具体住宅接线与 future surrogate contract，逐字节复制到 runtime/ |
-| 必要支持模块 | 原 Dummy model／controls／simulation，人口配置、被动聚合、背景构造、system／comfort 指标及标准评价视图，逐字节复制；不是旧优化器 |
-| 结果行映射 | 仅从 matched_comparison.py 抽取纯 comparison_row 函数，函数体不变；未复制其历史回归功能 |
-| 正式结果 | interface_results/matched_Fixed、matched_Simple、matched_MPC 的标准执行数组和指标；与 latest_comparison_regression.json 一致 |
-| 唯一输入 | 从 matched_results/frozen_weather.json 提取完整 48 点天气、必要背景值及精简来源元数据；从 comfort_results/references_and_weather.json 提取冻结自身 P_ref |
-| 本包新增 | 单入口、结果导出／四张图、独立报告模板、七项核心测试、简洁期中文档、运行时 dependency audit；不改变优化公式或物理 |
+NOAA's original CSV is stored in a lossless gzip wrapper, reducing 6,636,344 bytes to 481,956 bytes. Decompression yields the exact original SHA256. The retrieval manifest retains original names and hashes; `data/source_cache/ARCHIVE_STORAGE.json` maps the archive filename. This changes storage and reader IO only, not observations, interpolation, controller input values or experiment results.
 
-`verification/packaging_sources.json` 保存源规模、复制模块 SHA256 和抽取函数 SHA256。`verification/DEPENDENCY_AUDIT.json` 记录 clean run 实际加载模块与本包读取文件。
+`research/BACKGROUND_LOAD_PROVENANCE_AUDIT.md` documents scaling and unresolved timestamp assumptions. `scripts/reproduce_research.py data` checks cached observations against final frozen inputs without replacing them.
 
-个人绝对路径已移除；运行不依赖原工作区。接口文档只压缩／整理展示用说明；源项目完整历史文档保留原样。
-
-没有复制高保真房屋文件、数据、诊断或分析结果。
+`FINAL_ARCHIVE_SHA256.json` inventories final payloads and copied numerical sources. `MIDTERM_FREEZE_SHA256.json` is the earlier historical archive checksum; subsequently adapted README/report bytes need not equal that earlier snapshot. Final validation independently checks unchanged runtime and all formal numerical files.

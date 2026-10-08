@@ -1,187 +1,110 @@
-# Cold-Snap Residential Heat-Pump Peak Flattening
+# Cold-Snap Heat Pump MPC — Final Midterm Archive
 
-This repository contains the midterm-frozen optimization framework for a course research project on autonomous residential heat-pump control during extreme cold events in ISO New England. It demonstrates local rolling model predictive control (MPC), explicit comfort tradeoffs, passive population aggregation, and a separate system-evaluation layer. The current house and heat-pump model is a simplified placeholder; a high-fidelity building-model workflow is being developed independently. This is an optimization-side midterm research snapshot, with preliminary numerical results rather than a final research conclusion.
+A self-contained, offline optimization demonstrator and frozen midterm research archive. The repository remains **private**. The final archive is identified by `midterm-final`. All current experiments use a Dummy thermal model; this validates a framework, not a real house or the ISO-NE power system.
 
-## Research Question
+## 1. Research Motivation
 
-**Can individually controlled residential heat pumps use limited building thermal flexibility to reduce short-duration winter peak demand without centralized coordination and without unacceptable comfort loss?**
+Cold weather can concentrate residential heating demand. This project investigates whether autonomous local heat-pump control can use thermal flexibility to reduce household heating peaks while preserving comfort. Regional portfolio calculations are a separate, passive evaluation layer.
 
-Each home acts independently using its own state, comfort settings, control constraints, and weather forecast. We examine whether these local actions, aggregated after execution, reduce coincident residential portfolio peaks. This separates a controller's decision problem from a researcher's later assessment of the combined outcome.
+## 2. Research Questions
 
-## Why ISO New England?
+- Can a rolling local controller outperform a specified feasible constant-setback candidate on its own objective?
+- How does alignment of the control window with a real cold minimum affect performance?
+- Does a timing advantage remain when population RMS comfort is approximately matched?
+- What can—and cannot—be inferred from the weather and background-load proxies?
 
-The study uses an ISO-NE cold-snap setting to examine heating demand under winter stress. Its frozen evaluation window is January 25, 2026, 12:00–18:00 EST. Boston Logan observations provide a station-level outdoor-temperature proxy, while regional load supplies a normalized background shape. This regional context motivates the experiment; it does not make the hypothetical population a representative housing-stock model or convert per-house results into ISO-NE-wide impact estimates.
+## 3. Optimization Framework
 
-The window and processed inputs were selected and frozen before local optimization. This snapshot reuses them without new weather selection, source downloads, parameter searches, or additional scenarios. Data-source references are retained in [`data/frozen_inputs.json`](data/frozen_inputs.json).
+Four equally weighted simplified house archetypes have independent plant and prediction instances. Each controller observes its own state and a 6 h outdoor-temperature forecast, solves every 15 min and executes only its first heating-setpoint action. The frozen SLSQP objective is
 
-## System Concept
+`J_i,k = 0.4 z_i,k / P_ref,i + 0.6 mean[(Tin_i,end − 21°C)² / (1°C)²]`.
 
-```mermaid
-flowchart TD
-    W[Weather forecast] --> C[Independent local controller]
-    S[Own house state and comfort settings] --> C
-    C --> U[Heating setpoint]
-    U --> M[Dynamic house / heat-pump model]
-    M --> P[Executed heating electric power]
-    M --> S
-    P --> A[Passive aggregation across homes]
-    A --> E[Residential portfolio evaluation]
-    B[Researcher-added background load] --> E
-```
+The epigraph bounds total household heating electrical power. Each horizon contains 24 intervals; indoor temperatures must remain within 20–22°C and heating setpoints within 19–23°C. HVAC availability is fixed on, cooling setpoint is fixed at 26°C and initial temperature is 21°C. There is no energy, terminal or ramp penalty. `P_ref` remains the original H0 Fixed reference throughout. Optimizer and physics in `runtime/` are unchanged from the earlier archive.
 
-There is no feedback from aggregation or evaluation to local controllers. A home is not asked to track an aggregate target or respond to a centrally identified peak time.
+Fixed holds 21°C. Original Simple holds 20.515°C. Comfort-matched Simple uses the frozen constants below. Portfolio powers are population-average kW/house, not whole-region MW.
 
-## Control Architecture
+## 4. Local Information Boundary
 
-The three strategies share the same model interface and execution path:
+The controller minimizes **its own household normalized peak plus comfort**, not ISO-NE system peak. It does not receive aggregate demand, other houses' states, background load, price or ISO system-peak timing. Aggregation and background addition occur after local decisions. Current Dummy physics uses **outdoor temperature only**; wind, solar irradiance and humidity are not current optimizer inputs.
 
-| Strategy | Current behavior | Future weather used? |
-|---|---|---|
-| Fixed | Hold the heating setpoint at 21°C | No |
-| Simple | Hold 20.515°C, using the frozen comfort-matched setback δ = 0.485°C | No |
-| Rolling MPC | Optimize a six-hour heating-setpoint trajectory and execute its first action | Yes |
+## 5. Experimental Design
 
-The optimized control is **heating setpoint**, not delivered heat, compressor speed, or electric power. HVAC availability is represented in the interface but fixed **ON**. The cooling setpoint is fixed at 26°C and ignored by the heating-only Dummy model. Direct power-limit and compressor-command controls remain unsupported; no binary availability optimization is introduced.
+**H0 is the original reference and regression case:** Jan 25, 2026, 12:00–18:00 EST, with a forecast tape through 24:00. It begins during recovery from cold conditions. It must not be compared with H3–H9 as if generated from the same sweep baseline.
 
-Each house has separate execution and prediction model instances. States remain opaque to the optimizer: the model supplies cloning, observation, and stepping operations. Named weather features, declared units, and capabilities allow future adapters to expose richer inputs without inserting building physics into the MPC core.
+**H3/H4/H5/H7/H8/H9** shift a fixed 6 h window along the same real overnight weather and background-load timeline. The frozen 15 min cold minimum occurs Jan 25 at 03:45 EST; the case number gives its relative position in hours. Weather is neither mirrored, rescaled nor synthesized. Each case has 48 controller inputs, identical house initialization and unchanged optimizer parameters.
 
-## Information Available to the Controller
+**Optimality/fairness audit:** 96 saved H0 rolling plans are replayed against feasible constant-Simple candidates at the same states and forecasts. A diagnostic Event-Aligned counterfactual shrinks the horizon to the fixed 18:00 evaluation end; it is not a principal controller. Sixteen same-state probes and an Old Finite pure-peak reference are retained.
 
-Controllers may use:
+**Comfort-matched test:** in H3/H4/H5, a coarse scan followed by a 0.001°C grid selects constant Simple solely by absolute RMS comfort error, then lower setback. Peak, objective and energy do not determine selection. The comparison reuses frozen Rolling trajectories without retuning MPC.
 
-- Their own complete state and local model.
-- Local comfort preferences, flexibility, and control constraints.
-- Weather forecasts; Fixed and Simple receive only current weather through the shared execution interface.
+## 6. Midterm Results
 
-They do **not** receive future ISO-NE load, background load, other homes' states or actions, system peak time, evaluation endpoint, prices, or a central dispatch signal. The researcher adds background only after independent house execution and aggregation. The portfolio result therefore reflects passive aggregation of local behavior rather than coordinated system optimization.
+- All 96 H0 rolling plans beat the specified feasible Simple candidate on their local planned objective. This is **candidate dominance**, not proof of global optimality.
+- H0 realized population objective is 0.471299760 for Rolling versus 0.472789629 for Simple, while portfolio peak is slightly higher: 3.850996209 versus 3.837537873 kW/house. These are distinct evaluation measures.
+- The original constant-Simple timing sweep changes sign across alignments. Different comfort service levels prevent interpreting peak differences as isolated forecast value.
+- Comfort-matched results provide **preliminary support for timing value** in three selected cases:
 
-## Comfort and Peak Objective
+| Case | Matched Simple setpoint | Rolling − Simple portfolio peak (kW/house) | RMS matching error (°C) |
+|---|---:|---:|---:|
+| H3 | 20.9065°C | −0.103556498 | −0.000056881 |
+| H4 | 20.9335°C | −0.116437734 | −0.000128195 |
+| H5 | 20.9455°C | −0.123866122 | −0.000214786 |
 
-Comfort flexibility is an explicit resource with a cost. The preferred indoor temperature is 21°C, with a hard comfort envelope of 20–22°C. Heating-setpoint bounds are 19–23°C; these differ from the indoor-temperature limits enforced on predicted and executed states.
+H5 is the main presentation example; H0 weather and reference results are backup. The [12-figure PPT pack](figures/FIGURE_INDEX.md) has 8 main and 4 backup figures, each in PNG and SVG, with a [source map](figures/SOURCE_MAP.md).
 
-For the current α = 0.4 configuration, the MPC objective is
+## 7. Model and Data Limitations
 
-```math
-J = \alpha\frac{z}{P_{\mathrm{ref}}}
-  + (1-\alpha)\frac{1}{H}\sum_{k=1}^{H}
-    \left(\frac{T_{k}-21^\circ\mathrm{C}}{1^\circ\mathrm{C}}\right)^2,
-\qquad z\geq P_{\mathrm{heating},k}.
-```
+The model remains **Dummy/simplified physics**. Matching plant and prediction models make this an optimistic integration test. A complete real House/HVAC surrogate has **not** passed MPC integration validation. Results do not establish whole ISO-NE system peak reduction.
 
-Here, $z$ bounds total heating electric power over the horizon, and $P_{\mathrm{ref}}$ is each house type's frozen Fixed-baseline peak. The penalty uses predicted interval-end temperatures. The controller trades peak power against deviation from the preferred temperature while preserving hard comfort constraints. Energy is reported separately and is not an additional objective term. SLSQP, its numerical settings, and the absence of ramp or terminal constraints remain unchanged.
+Background is an **ISNE demand-shaped, RECS-scaled residential proxy**. Cached EIA records explicitly identify ISNE / ISO New England / Demand. Hourly MWh over 1 h are interpreted as average MW. The amplitude is
 
-## Rolling MPC
+`S = (3.7 − 0.8) × 10^9 kWh / (5.88 × 10^6 occupied housing units × 744 h) = 0.6628995684295225 kW/house`.
 
-The control interval is **15 minutes** and the prediction horizon is **6 hours**: 24 future actions per optimization. Every 15 minutes, the controller:
+`P_background(q) = L_hour(q) / 18212.125 MW × S`.
 
-1. Observes the current local state.
-2. Receives the next six hours of weather.
-3. Optimizes future heating setpoints under comfort and control constraints.
-4. Executes only the first 15-minute action.
-5. Updates the state and repeats.
+The numerator and housing count are 2020 RECS New England January values, released May 2025. EIA total demand supplies shape, not residential-only or heating-subtracted load. The 2020-to-2026 transfer, Census-division mapping and Boston Logan regional-weather representation are assumptions. Code assumes EIA UTC hour-ending and NOAA local-standard time; official timestamp semantics were not independently captured, so true absolute alignment remains **unresolved beyond internal code consistency**. See the [provenance audit](research/BACKGROUND_LOAD_PROVENANCE_AUDIT.md).
 
-The weather tape extends beyond the evaluation window so the final decision still receives a complete horizon. Planning does not end at the evaluation boundary. Only executed trajectories are retained; full rolling prediction arrays are regenerated during a run rather than archived.
+Comfort matching covers population RMS, not every house's trajectory, maximum deviation or end temperature. Three cases do not establish a general causal forecast advantage; no forecast-ablation experiment was performed.
 
-## Population and System Evaluation
+## 8. Reproduction Instructions
 
-Four hypothetical house types represent differences in insulation, thermal capacitance, and heat-pump performance. Each has a 25% population weight and 100% smart-control adoption. These are illustrative parameters, not calibrated regional archetypes.
-
-Completed powers are aggregated on an aligned time grid. A separate background provider uses regional-load normalization for shape and RECS non-space-heating electricity for the per-house scale. Portfolio total power is heating aggregate plus background. Reported power and energy are **per-house equivalents for a hypothetical residential portfolio**, not total regional demand.
-
-Comfort RMS averages squared deviations within each home's 24 executed end states, weights across homes, and then takes the square root. It is not RMS of a population-average temperature. Maximum deviation is the largest home/end-state deviation; hard violations count home trajectories with any envelope violation, including the initial state.
-
-## Current Model Status
-
-The repository uses a simplified placeholder house/heat-pump model to exercise the architecture, rolling execution, comfort formulation, information boundaries, aggregation, and evaluation workflow. Its thermal parameters, COP response, and equipment behavior are not validated representations of real New England homes.
-
-The standard objective field is **total heating electric power**. In the Dummy model it equals the original HP-power field because detailed component physics is absent. The implementation does not fabricate compressor, fan, backup, or defrost measurements.
-
-A separate workflow is developing high-fidelity residential and heat-pump models using OpenStudio HPXML / EnergyPlus. Those models and datasets are not included or integrated here. Interface readiness should not be interpreted as physical validation.
-
-## Preliminary Results
-
-| Strategy | Heating peak (kW/house) | Portfolio total peak (kW/house) | Portfolio peak reduction | Comfort RMS (°C) |
-|---|---:|---:|---:|---:|
-| Fixed | 3.353148 | 4.084800 | 0.0000% | 0.000000 |
-| Simple | 3.099723 | 3.837538 | 6.0532% | 0.417855 |
-| Rolling MPC | 3.119344 | 3.850996 | 5.7238% | 0.415810 |
-
-MPC's portfolio peak-reduction increment relative to Simple is approximately **−0.3295 percentage points**. These are preliminary results from the simplified placeholder model. Complex predictive control does not automatically outperform a well-designed simple local controller under this simplified setup; the comparison must be revisited after high-fidelity integration. Similar RMS values do not imply identical temperature service, and the difference is not a causal attribution of forecasting's value.
-
-![Heating electric power comparison](results/figures/02_heating_power.png)
-![Portfolio total-load comparison](results/figures/03_portfolio_total.png)
-![Indoor temperatures and comfort envelope](results/figures/04_indoor_comfort.png)
-
-The [result summary](results/MIDTERM_RESULTS_SUMMARY.csv) includes heating and portfolio energy, maximum deviation, violations, and mean final temperature. See [MIDTERM_RESULTS.md](results/MIDTERM_RESULTS.md) for definitions and the complete comparison.
-
-## Repository Structure
+Use Python 3.12 and pinned dependencies. After installation, all experiments and plots run **offline** using repository inputs. No API keys or Work files are required.
 
 ```text
-run_midterm_demo.py       Single entry point
-runtime/                 Interfaces, controllers, MPC, model adapter,
-                         aggregation, evaluation, and result export
-config/                  Frozen midterm configuration
-data/                    One weather/background input with provenance
-results/                 Executed trajectories, summaries, and four figures
-templates/               Report text separated from runtime logic
-tests/                   Seven core smoke, interface, and regression checks
-verification/            Reproducibility and dependency-audit evidence
-docs/                    Model-interface and future-integration contracts
-```
-
-The flat runtime layout preserves validated imports and avoids an algorithm refactor for archival purposes. The repository does not contain the full development history, parameter sweeps, a Python environment, historical ZIPs, or external high-fidelity files.
-
-## Quick Start
-
-Validated environment: **Python 3.12.14**, with three direct dependencies pinned in `requirements.txt`. From the cloned repository root, create a local environment:
-
-```bash
 python -m venv .venv
-```
-
-Activate it with `source .venv/bin/activate` on macOS/Linux or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell, then run:
-
-```bash
+# Activate .venv using your platform's normal activation command.
 python -m pip install -r requirements.txt
-python run_midterm_demo.py
+python -m unittest discover -s tests -v
+python scripts/reproduce_research.py all
+python scripts/build_midterm_figure_pack.py
+python scripts/validate_archive.py
 ```
 
-No historical script is required. The entry runs all strategies, aggregates, evaluates background, regenerates outputs, and checks the fixture. A full run contains 96 MPC replans and normally takes a few minutes. It uses local inputs without network access; installation is the only step requiring downloads.
+The seven existing tests include the original `run_midterm_demo.py` regression; alternatively run that entry directly. It writes core `results/` and `verification/` in the checkout, so use a disposable clean checkout. Supplemental reproductions write only `.reproduction/`, preserving authoritative research CSVs. The plot script regenerates the 12 PPT figures from frozen results without model calls. SVG timestamps and documentation counts may differ; numerical data and rendered figures must agree.
 
-Outputs go to `results/`, with verification records in `verification/`. Matplotlib uses the noninteractive Agg backend and project-local `.cache/matplotlib`, ignored by Git. The default command requires no system-user font-cache path.
+Individual checks: replace `all` with `data`, `fairness`, `timing` or `comfort`. Timing reproduction solves only the seven existing cases, including H0, and may take several minutes. Core and supplemental result acceptance use absolute tolerance `1e-6`; analytic checks use tighter bounds where appropriate. Clean-copy evidence is in `verification/FINAL_ARCHIVE_VERIFICATION.json`.
 
-## Reproducibility
+`data/provenance_code/` preserves historical source-preparation lineage, not a current runnable downloader. The portable offline `data` check verifies raw EIA/NOAA values and final controller tapes. NOAA CSV is stored losslessly as `noaa_lcd_2026.csv.gz`; the reader verifies the original snapshot SHA256 after decompression. See [storage mapping](data/source_cache/ARCHIVE_STORAGE.json). RECS PDFs are included for inspection; published values and assumptions are documented in the audit. No sources are refetched.
 
-[`MIDTERM_EXPECTED_RESULTS.json`](results/MIDTERM_EXPECTED_RESULTS.json) is the independent reference fixture for the three-strategy comparison and executed arrays. A run fails if results drift beyond the absolute tolerance of 1e−6; rerunning does not rewrite the fixture. Run the core suite with:
+## 9. Repository Structure
 
-```bash
-python -m unittest discover -s tests -p test_midterm_regression.py -v
+```text
+runtime/                 Frozen model, contracts, controllers and evaluator
+config/                  Frozen house and optimizer parameters
+data/                    Final H0 inputs, saved forecasts, raw source cache,
+                         historical finite reference and lineage code
+results/                 Original H0 accepted results and regression fixture
+research/                Final audits, timing sweep and matched test results
+scripts/                 Offline reproduction, plotting and archive validation
+figures/MAIN/            Eight main PPT figures, PNG + SVG
+figures/BACKUP/          Four backup figures, PNG + SVG
+tests/                   Original regression and boundary tests
+verification/            Core and final archive validation evidence
+docs/, templates/        Original interface documentation and templates
 ```
 
-The seven checks cover imports, baseline execution, an MPC plan/first-step execution, interface sanity, cloning/information boundaries, frozen inputs, and full single-entry regression. Clean-run acceptance compares **69 summary fields and 45 trajectory arrays**, with **maximum numerical difference 0** in the validated environment. Different platform libraries may produce small differences, so the tolerance remains explicit.
+The earlier freeze is represented once; no duplicate `MIDTERM_OPTIMIZER_FREEZE/` tree is required. The final SHA256 manifest identifies payloads and copied numerical sources. Historical staging copies, Python environments, caches, credentials and temporary files are excluded.
 
-Inputs and modules are local to the repository. Dependency auditing remains enabled, separating installed-library resources and optional caches from project inputs. NOAA-derived weather, EIA regional-load data, and RECS scaling references remain in input metadata and provenance notes.
+## 10. Next Steps
 
-## Current Limitations
-
-- Simplified placeholder building and HVAC physics.
-- Retrospective perfect forecast; no forecast uncertainty.
-- One frozen cold-snap evaluation setup.
-- Approximate background and hypothetical population parameters.
-- No centralized coordination or system-aware dispatch.
-- No validated EnergyPlus-derived dynamic surrogate connected yet.
-- Results are not ISO-NE-wide impact estimates.
-
-## Planned High-Fidelity Integration
-
-The intended path is high-fidelity EnergyPlus modeling, followed by dynamic data and a reduced-order / surrogate model, then a standard `DynamicHouseModel` adapter into this framework. No final surrogate family is selected or claimed.
-
-The goal is to replace the Dummy Adapter and initialization/configuration wiring without rewriting the MPC core. External models must provide complete initial states, reliable cloning, declared weather features and controls, correct total-heating-power outputs, units/time semantics, and validation evidence. The current runner requires compatible prediction/execution states, 15-minute average power, and boundary temperatures. A complete EnergyPlus run is not directly step-compatible; non-smooth surrogate behavior still needs numerical evaluation.
-
-See the [interface contract](docs/MODEL_INTERFACE_CONTRACT.md) and [integration notes](docs/FUTURE_SURROGATE_INTEGRATION.md). The [method summary](MIDTERM_METHOD_SUMMARY.md) and [technical status](MIDTERM_TECHNICAL_STATUS.md) provide detail without expanding this landing page into a development log.
-
-## Project Status
-
-**Midterm optimization snapshot: frozen and reproducible.** Research parameters, algorithms, and numerical conclusions remain fixed. High-fidelity integration is a separate future step.
-
-Private course-research repository; redistribution/licensing not yet determined. No open-source license is assigned by this snapshot.
+Wait for an externally validated House/HVAC surrogate and independently establish its integration and state/output contracts. No surrogate, control redesign or new experiment is part of this archive.

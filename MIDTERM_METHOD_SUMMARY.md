@@ -1,3 +1,5 @@
+> Historical original-freeze document. For final scope and reproduction, see [README](README.md) and [final report](MIDTERM_FINAL_ARCHIVE_REPORT.md).
+
 # MIDTERM METHOD SUMMARY
 
 **研究问题。** 极端寒潮下，自主住宅热泵控制器能否利用用户允许的 comfort flexibility 和滚动天气预测降低短时住宅峰值，并在无中央协调条件下形成 passive aggregate peak reduction？

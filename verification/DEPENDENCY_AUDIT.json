@@ -80,7 +80,7 @@
     "runtime/__pycache__/system_evaluation.cpython-312.pyc",
     "runtime/__pycache__/system_metrics.cpython-312.pyc"
   ],
-  "environment_resource_read_count": 1081,
+  "environment_resource_read_count": 1085,
   "environment_dependencies": "Installed Python standard library, NumPy, SciPy, Matplotlib and their font/package resources.",
   "algorithm_path": "dynamic_runner -> dynamic_optimizer -> dynamic_rollout -> Dummy Adapter",
   "future_contract_only_module": "surrogate_contract.py (not instantiated by current demo)"

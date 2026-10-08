@@ -1,3 +1,5 @@
+> Historical original-freeze document. For final scope and reproduction, see [README](README.md) and [final report](MIDTERM_FINAL_ARCHIVE_REPORT.md).
+
 # EXCLUDED CATEGORIES
 
 - 完整历史增量版本和重复输出目录。

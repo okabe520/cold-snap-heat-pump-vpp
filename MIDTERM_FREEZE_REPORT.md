@@ -1,3 +1,5 @@
+> Historical original-freeze document. For final scope and reproduction, see [README](README.md) and [final report](MIDTERM_FINAL_ARCHIVE_REPORT.md).
+
 # MIDTERM FREEZE REPORT
 
 **完成状态：READY。** 仅做 packaging、dependency extraction 与当前正式结果 regression。原工作区未删除、旧版未覆盖，算法、求解器、物理、参数、天气和背景均未更改。
