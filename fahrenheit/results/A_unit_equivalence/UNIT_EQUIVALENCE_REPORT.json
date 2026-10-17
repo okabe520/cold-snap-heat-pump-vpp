@@ -1,0 +1,132 @@
+{
+  "step": "A unit migration equivalence",
+  "physics_step_equivalence": {
+    "status": "PASS",
+    "tolerance": 1e-09,
+    "steps_compared": 9984,
+    "trajectories_compared": 416,
+    "max_abs_indoor_temperature_diff_F": 7.105427357601002e-14,
+    "max_abs_electric_power_diff_kW": 5.573319583618286e-14,
+    "branch_coverage_steps": {
+      "COP_clipped_min": 195,
+      "COP_clipped_max": 156,
+      "zero_power_request": 624,
+      "power_saturated": 392
+    },
+    "weather_tapes": [
+      "H0",
+      "H3",
+      "H4",
+      "H5",
+      "H7",
+      "H8",
+      "H9",
+      "extreme_cold_to_mild"
+    ]
+  },
+  "parameter_conversion": [
+    {
+      "house": "A",
+      "C_kwh_per_K": 3.0,
+      "C_kwh_per_F": 1.6666666666666665,
+      "U_kw_per_K": 0.32,
+      "U_kw_per_F": 0.17777777777777778,
+      "K_kw_per_K": 3.0,
+      "K_kw_per_F": 1.6666666666666665,
+      "Pmax_kw": 8.0,
+      "COP_anchor": 2.5,
+      "COP_anchor_temperature": "-8 C = 17.6 F",
+      "COP_slope_per_C": 0.07,
+      "COP_slope_per_F": 0.03888888888888889,
+      "COP_min": 1.4,
+      "COP_max": 3.5,
+      "time_constant_h_C_vs_F": [
+        9.375,
+        9.374999999999998
+      ]
+    },
+    {
+      "house": "B",
+      "C_kwh_per_K": 4.0,
+      "C_kwh_per_F": 2.2222222222222223,
+      "U_kw_per_K": 0.22,
+      "U_kw_per_F": 0.12222222222222222,
+      "K_kw_per_K": 3.0,
+      "K_kw_per_F": 1.6666666666666665,
+      "Pmax_kw": 8.0,
+      "COP_anchor": 2.5,
+      "COP_anchor_temperature": "-8 C = 17.6 F",
+      "COP_slope_per_C": 0.07,
+      "COP_slope_per_F": 0.03888888888888889,
+      "COP_min": 1.4,
+      "COP_max": 3.5,
+      "time_constant_h_C_vs_F": [
+        18.181818181818183,
+        18.181818181818183
+      ]
+    },
+    {
+      "house": "C",
+      "C_kwh_per_K": 5.0,
+      "C_kwh_per_F": 2.7777777777777777,
+      "U_kw_per_K": 0.13,
+      "U_kw_per_F": 0.07222222222222223,
+      "K_kw_per_K": 3.0,
+      "K_kw_per_F": 1.6666666666666665,
+      "Pmax_kw": 8.0,
+      "COP_anchor": 2.5,
+      "COP_anchor_temperature": "-8 C = 17.6 F",
+      "COP_slope_per_C": 0.07,
+      "COP_slope_per_F": 0.03888888888888889,
+      "COP_min": 1.4,
+      "COP_max": 3.5,
+      "time_constant_h_C_vs_F": [
+        38.46153846153846,
+        38.46153846153846
+      ]
+    },
+    {
+      "house": "D",
+      "C_kwh_per_K": 4.0,
+      "C_kwh_per_F": 2.2222222222222223,
+      "U_kw_per_K": 0.22,
+      "U_kw_per_F": 0.12222222222222222,
+      "K_kw_per_K": 3.0,
+      "K_kw_per_F": 1.6666666666666665,
+      "Pmax_kw": 8.0,
+      "COP_anchor": 3.0,
+      "COP_anchor_temperature": "-8 C = 17.6 F",
+      "COP_slope_per_C": 0.04,
+      "COP_slope_per_F": 0.022222222222222223,
+      "COP_min": 1.8,
+      "COP_max": 4.0,
+      "time_constant_h_C_vs_F": [
+        18.181818181818183,
+        18.181818181818183
+      ]
+    }
+  ],
+  "pipeline_old_settings_in_F": {
+    "Fixed": {
+      "tin_F": 0.0,
+      "power_kW": 2.6645352591003757e-15,
+      "setpoint_F": 0.0,
+      "portfolio_kW": 8.881784197001252e-16
+    },
+    "Simple": {
+      "tin_F": 1.4210854715202004e-14,
+      "power_kW": 8.43769498715119e-15,
+      "setpoint_F": 1.4210854715202004e-14,
+      "portfolio_kW": 4.440892098500626e-15
+    },
+    "MPC": {
+      "tin_F": 0.0001377063373695364,
+      "power_kW": 0.0003803189572260113,
+      "setpoint_F": 0.0004737422490990184,
+      "portfolio_kW": 0.00010659793169764953
+    },
+    "acceptance": "Fixed/Simple exact to 1e-9; Rolling MPC differences reflect SLSQP iterating in F-scaled variables (same problem, same constraints, same objective value scale).",
+    "MPC_within_1e-3": true
+  },
+  "overall": "PASS"
+}
