@@ -1,0 +1,282 @@
+{
+ "1_solver": {
+  "total_solves": 672,
+  "all_success": true,
+  "min_constraint_slack": -7.15291159636422e-10,
+  "feasibility_tolerance": 1e-06,
+  "max_iterations": 77,
+  "solves_hitting_maxiter": 0,
+  "messages": [
+   "Optimization terminated successfully"
+  ],
+  "pass_": true
+ },
+ "2_determinism": {
+  "max_abs_diff": 0.0,
+  "pass_": true
+ },
+ "3_multistart": {
+  "cycles": 96,
+  "starts_per_cycle": 6,
+  "failed_starts": 0,
+  "max_improvement_found": 9.646390088380308e-07,
+  "cycles_improved_over_1e_6": 0,
+  "cycles_improved_over_1e_4": 0,
+  "median_improvement": 2.0275422106530439e-07,
+  "note": "Positive improvement = an alternative start found a lower objective (baseline plan is a local optimum only)."
+ },
+ "4_constant_candidate_dominance": {
+  "plans": 96,
+  "beats_best_feasible_constant": 96,
+  "simple_setpoint_f": 69.046,
+  "simple_candidate_feasible": 96,
+  "beats_simple_candidate": 96,
+  "worst_gap_vs_best_constant": -0.007873658099259162,
+  "pass_": true
+ },
+ "5_external_conditions": {
+  "per_case": {
+   "H0": {
+    "hash_identical": true,
+    "initial_temperature_identical": true,
+    "strategies": [
+     "Fixed",
+     "Rolling MPC",
+     "Simple"
+    ]
+   },
+   "H3": {
+    "hash_identical": true,
+    "initial_temperature_identical": true,
+    "strategies": [
+     "Fixed",
+     "Rolling MPC",
+     "Simple"
+    ],
+    "comfort_matched_same_hash": true
+   },
+   "H4": {
+    "hash_identical": true,
+    "initial_temperature_identical": true,
+    "strategies": [
+     "Fixed",
+     "Rolling MPC",
+     "Simple"
+    ],
+    "comfort_matched_same_hash": true
+   },
+   "H5": {
+    "hash_identical": true,
+    "initial_temperature_identical": true,
+    "strategies": [
+     "Fixed",
+     "Rolling MPC",
+     "Simple"
+    ],
+    "comfort_matched_same_hash": true
+   },
+   "H7": {
+    "hash_identical": true,
+    "initial_temperature_identical": true,
+    "strategies": [
+     "Fixed",
+     "Rolling MPC",
+     "Simple"
+    ]
+   },
+   "H8": {
+    "hash_identical": true,
+    "initial_temperature_identical": true,
+    "strategies": [
+     "Fixed",
+     "Rolling MPC",
+     "Simple"
+    ]
+   },
+   "H9": {
+    "hash_identical": true,
+    "initial_temperature_identical": true,
+    "strategies": [
+     "Fixed",
+     "Rolling MPC",
+     "Simple"
+    ]
+   }
+  },
+  "p_ref_kw": {
+   "A": 5.136264664781775,
+   "B": 3.5311819570374703,
+   "C": 2.0866075200675964,
+   "D": 2.7021287177956825
+  },
+  "population_weights": [
+   0.25,
+   0.25,
+   0.25,
+   0.25
+  ],
+  "pass_": true
+ },
+ "6_comfort_matching": {
+  "tolerance_f": 0.001,
+  "h0_simple": {
+   "setback_f": 0.954,
+   "setpoint_f": 69.046,
+   "phase": "fine",
+   "feasible": true,
+   "rms_f": 0.8219250833287336,
+   "error_f": 0.00014720185123506813
+  },
+  "cases": {
+   "H3": {
+    "setpoint_f": 69.809,
+    "error_f": 0.00018820708630340466
+   },
+   "H4": {
+    "setpoint_f": 69.861,
+    "error_f": 0.00022760887827426302
+   },
+   "H5": {
+    "setpoint_f": 69.892,
+    "error_f": -0.00013932511406694603
+   }
+  },
+  "pass_": true
+ },
+ "7_rolling_vs_fixed_window": {
+  "rolling_6h": {
+   "portfolio_peak_kw_per_house": 3.835729131142352,
+   "portfolio_peak_reduction_percent": 6.3473659047310225,
+   "heating_peak_kw_per_house": 3.10407677179374,
+   "rms_f": 0.8217778814774985,
+   "end_temperature_f": 69.27811483799655,
+   "heating_energy_kwh_per_house": 15.354651317683105,
+   "j_eval": 0.4653003419896244
+  },
+  "event_aligned": {
+   "portfolio_peak_kw_per_house": 3.835729131142352,
+   "portfolio_peak_reduction_percent": 6.3473659047310225,
+   "heating_peak_kw_per_house": 3.10407677179374,
+   "rms_f": 0.7139857920865342,
+   "end_temperature_f": 68.77245004491058,
+   "heating_energy_kwh_per_house": 14.992466164292829,
+   "j_eval": 0.4404688657119929
+  },
+  "note": "Event-Aligned shrinks the horizon to the 18:00 evaluation end; diagnostic counterfactual, not a principal controller."
+ },
+ "8_horizon_end_effect": {
+  "per_case": {
+   "H0/Simple": {
+    "end_temperature_f": 69.05244639609408,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 2.1034754285985455
+   },
+   "H0/Rolling MPC": {
+    "end_temperature_f": 69.27811483799655,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 1.6159078012918924
+   },
+   "H3/Simple": {
+    "end_temperature_f": 69.05244639609408,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 2.1034754285985455
+   },
+   "H3/Rolling MPC": {
+    "end_temperature_f": 69.68708598474056,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 0.6913539161712161
+   },
+   "H4/Simple": {
+    "end_temperature_f": 69.05244639609408,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 2.1034754285985455
+   },
+   "H4/Rolling MPC": {
+    "end_temperature_f": 69.77082208469204,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 0.5163910577166853
+   },
+   "H5/Simple": {
+    "end_temperature_f": 69.05244639609408,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 2.1034754285985455
+   },
+   "H5/Rolling MPC": {
+    "end_temperature_f": 69.83719353584084,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 0.3724979524781169
+   },
+   "H7/Simple": {
+    "end_temperature_f": 69.05244639609408,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 2.1034754285985455
+   },
+   "H7/Rolling MPC": {
+    "end_temperature_f": 70.0612204643697,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": -0.10538858502233633
+   },
+   "H8/Simple": {
+    "end_temperature_f": 69.05244639609408,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 2.1034754285985455
+   },
+   "H8/Rolling MPC": {
+    "end_temperature_f": 70.11844791780132,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": -0.23472330197092323
+   },
+   "H9/Simple": {
+    "end_temperature_f": 69.05244639609408,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": 2.1034754285985455
+   },
+   "H9/Rolling MPC": {
+    "end_temperature_f": 70.10956962598567,
+    "fixed_end_temperature_f": 70.0,
+    "stored_heat_deficit_vs_fixed_kwh_thermal_per_house": -0.2350490367857224
+   }
+  },
+  "h0_plans_ending_at_68F_bound": 0,
+  "h0_plans": 96,
+  "note": "No terminal constraint/cost: a positive deficit is heat the window \"borrows\" and must be repaid after it ends."
+ },
+ "9_units": {
+  "indoor_range_f": [
+   68.47222318430912,
+   70.25032173892394
+  ],
+  "setpoint_range_f": [
+   68.02523990083866,
+   70.28257329912708
+  ],
+  "outdoor_range_f": [
+   6.102499999999999,
+   24.08
+  ],
+  "config_units": {
+   "temperature": "degF",
+   "power": "kW",
+   "energy": "kWh"
+  },
+  "comfort_normalization_f": 2.0,
+  "pass_": true
+ },
+ "10_provenance": {
+  "formal_provenance": {
+   "generated_by": "fahrenheit/scripts/s04_formal_experiments.py",
+   "code_commit_at_run": "095f5f933270d895259f832b29df49cc623bc21d",
+   "run_started_unix": 1792274288.7244055,
+   "runtime_s": 405.9,
+   "reused_archived_trajectories": false
+  },
+  "inputs_read": [
+   "data/frozen_inputs.json",
+   "research/WEATHER_PHASE_SWEEP.csv (weather/background only)",
+   "config/midterm_config.json (Celsius parameters for conversion check only)"
+  ],
+  "archived_result_files_read_by_formal_run": []
+ },
+ "overall_pass": true,
+ "runtime_s": 989.9
+}

@@ -29,12 +29,14 @@
     "D": 2.7021287177956825
   },
   "p_ref_definition": "Each house own heating peak under Fixed 70 F, H0 window (Jan 25 2026 12:00-18:00 EST)",
-  "alpha": null,
-  "alpha_status": "NOT FROZEN - see C_alpha_sweep/WEIGHT_SELECTION_STATUS.json",
+  "alpha": 0.4,
+  "alpha_status": "FROZEN before formal experiments",
   "solver": {
     "method": "SLSQP",
     "ftol": 1e-09,
     "maxiter": 600,
     "initial_guess_f": 70.0
-  }
+  },
+  "comfort_weight": 0.6,
+  "alpha_source": "Historical selection rule (alpha_sweep.py: candidates .2-.8, normalized Comfort RMS and portfolio peak reduction, equal-weight distance to ideal point) as run by the parallel executor and reported by the user; matches this port's diagnostic (min-max over all six sweep points)."
 }
