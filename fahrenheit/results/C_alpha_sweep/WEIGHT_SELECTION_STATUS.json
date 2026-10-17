@@ -1,0 +1,114 @@
+{
+  "step": "D programmatic weight selection",
+  "status": "STOPPED - historical selection rule not reproducible from this repository",
+  "historical_alpha_sweep_py_found": [],
+  "archive_lists_alpha_sweep_as_excluded": true,
+  "missing_information": "The exact normalization of Comfort RMS and peak reduction (scope of min/max or other scaling), and which peak-reduction metric (portfolio incl. background vs heating-only) was used.",
+  "alpha_frozen": null,
+  "formal_experiments_run": false,
+  "diagnostic_only_not_a_selection": {
+    "old_settings_in_F": [
+      {
+        "normalization": "min-max over four_candidates",
+        "reduction_metric": "portfolio_peak_reduction_percent",
+        "distances": {
+          "0.2": 1.0,
+          "0.4": 0.8526083274149711,
+          "0.6": 0.8289228237834262,
+          "0.8": 1.0
+        },
+        "would_select": 0.6
+      },
+      {
+        "normalization": "min-max over all_six",
+        "reduction_metric": "portfolio_peak_reduction_percent",
+        "distances": {
+          "0.2": 0.8496365221935515,
+          "0.4": 0.8270019085230953,
+          "0.6": 0.8515457707592617,
+          "0.8": 0.9227264161940877
+        },
+        "would_select": 0.4
+      },
+      {
+        "normalization": "min-max over four_candidates",
+        "reduction_metric": "heating_peak_reduction_percent",
+        "distances": {
+          "0.2": 1.0,
+          "0.4": 0.8526083274149711,
+          "0.6": 0.8289228237834262,
+          "0.8": 1.0
+        },
+        "would_select": 0.6
+      },
+      {
+        "normalization": "min-max over all_six",
+        "reduction_metric": "heating_peak_reduction_percent",
+        "distances": {
+          "0.2": 0.8514718095515489,
+          "0.4": 0.8295427347065945,
+          "0.6": 0.8542977285996334,
+          "0.8": 0.9241163517094654
+        },
+        "would_select": 0.4
+      }
+    ],
+    "new_70F": [
+      {
+        "normalization": "min-max over four_candidates",
+        "reduction_metric": "portfolio_peak_reduction_percent",
+        "distances": {
+          "0.2": 1.0,
+          "0.4": 0.848346145254605,
+          "0.6": 0.8189545746343548,
+          "0.8": 1.0
+        },
+        "would_select": 0.6
+      },
+      {
+        "normalization": "min-max over all_six",
+        "reduction_metric": "portfolio_peak_reduction_percent",
+        "distances": {
+          "0.2": 0.847216268421992,
+          "0.4": 0.8190044839412021,
+          "0.6": 0.8400298470714312,
+          "0.8": 0.9212533510311157
+        },
+        "would_select": 0.4
+      },
+      {
+        "normalization": "min-max over four_candidates",
+        "reduction_metric": "heating_peak_reduction_percent",
+        "distances": {
+          "0.2": 1.0,
+          "0.4": 0.848346145254605,
+          "0.6": 0.8189545746343555,
+          "0.8": 1.0
+        },
+        "would_select": 0.6
+      },
+      {
+        "normalization": "min-max over all_six",
+        "reduction_metric": "heating_peak_reduction_percent",
+        "distances": {
+          "0.2": 0.8489182107242281,
+          "0.4": 0.8213804572630696,
+          "0.6": 0.8425861727205494,
+          "0.8": 0.9224103535765377
+        },
+        "would_select": 0.4
+      }
+    ]
+  },
+  "variants_reproducing_historical_alpha_0_4_on_old_settings": [
+    [
+      "min-max over all_six",
+      "portfolio_peak_reduction_percent"
+    ],
+    [
+      "min-max over all_six",
+      "heating_peak_reduction_percent"
+    ]
+  ],
+  "to_continue": "Provide alpha_sweep.py (or its normalization rule), or explicitly approve one variant; then run s04_formal_experiments.py with the frozen alpha."
+}

@@ -1,0 +1,29 @@
+{
+  "window": "H0 selection window, Jan 25 2026 12:00-18:00 EST (forecast tape to 24:00)",
+  "fixed_70F_summary": {
+    "heating_peak_kw_per_house": 3.364045714920631,
+    "heating_peak_interval": 0,
+    "portfolio_peak_kw_per_house": 4.095698074269243,
+    "portfolio_peak_interval": 0,
+    "heating_energy_kwh_per_house": 16.34726903574563,
+    "portfolio_energy_kwh_per_house": 20.72520798531893,
+    "rms_f": 0.0,
+    "max_deviation_f": 0.0,
+    "min_temperature_f": 70.0,
+    "max_temperature_f": 70.0,
+    "end_temperature_f": 70.0,
+    "comfort_violations": 0,
+    "mean_comfort_cost": 0.0,
+    "mean_normalized_peak": 1.0
+  },
+  "p_ref_kw": {
+    "A": 5.136264664781775,
+    "B": 3.5311819570374703,
+    "C": 2.0866075200675964,
+    "D": 2.7021287177956825
+  },
+  "python": "3.13.16",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "weather_source_sha256": "f0b360d8d552ede980d0a5e08669e172fb36e625dcfdf30a023ae93c586056c4"
+}

@@ -1,0 +1,40 @@
+{
+  "version": "fahrenheit-native-1",
+  "model_role": "Dummy / placeholder; not EnergyPlus or a trained surrogate",
+  "units": {
+    "temperature": "degF",
+    "power": "kW",
+    "energy": "kWh"
+  },
+  "preferred_temperature_f": 70.0,
+  "hard_comfort_bounds_f": [
+    68.0,
+    72.0
+  ],
+  "setpoint_bounds_f": [
+    66.0,
+    74.0
+  ],
+  "comfort_normalization_f": 2.0,
+  "initial_temperature_f": 70.0,
+  "prediction_steps": 24,
+  "evaluation_steps": 24,
+  "dt_hours": 0.25,
+  "hvac_available": true,
+  "cooling_setpoint_f": 78.80000000000001,
+  "p_ref_kw": {
+    "A": 5.136264664781775,
+    "B": 3.5311819570374703,
+    "C": 2.0866075200675964,
+    "D": 2.7021287177956825
+  },
+  "p_ref_definition": "Each house own heating peak under Fixed 70 F, H0 window (Jan 25 2026 12:00-18:00 EST)",
+  "alpha": null,
+  "alpha_status": "NOT FROZEN - see C_alpha_sweep/WEIGHT_SELECTION_STATUS.json",
+  "solver": {
+    "method": "SLSQP",
+    "ftol": 1e-09,
+    "maxiter": 600,
+    "initial_guess_f": 70.0
+  }
+}
