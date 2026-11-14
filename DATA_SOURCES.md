@@ -1,69 +1,228 @@
-# Version 2 数据来源与参数选择
+# Data Sources
 
-检索日期：2026-11-14。V2只改变补偿曲线、三个住户参数以及逐时段聚合功率上限。原始事件、天气、设备、网络、节点映射与负荷形状来自可执行V1项目；本包的 `data/v1_reference` 保存所需数值和原来源文档 `DATA_SOURCES_v1.md`。不重新选寒潮窗口。下面区分直接来源、推导值和课程研究假设。
+Inputs and parameter values used by the current Version 2 optimization: **January 25, 2026, 12:00–18:00 EST**, 180 households and 24 fifteen-minute intervals.
 
-## 1. 新参数及证据强度
+## Input map
 
-|参数|定义与单位|曾讨论候选|采用值|依据与证据强度|预期影响|
-|---|---|---|---|---|---|
-|正常设定温度|Tnormal，°C|U(19,21)|截断正态 TN(20,0.5²;19,21)|RECS/ResStock支持住户偏好分布；本小群体的中心、方差、截断点均为研究假设，定量证据弱|改变正常负荷、起始温度、可利用舒适余量|
-|外部热阻|Rao=原类型值×(1+δR)，K/kW|δR~U(-.15,.15)|保留候选±15%|ResStock中相近气候/年代/面积仍用条件渗透分布；没有将这些微观数据拟合为本模型Rao。范围为研究假设，定量弱|改变热损失和自由降温速度|
-|内部有效热容|Cm=原类型值×(1+δC)，kWh/K|δC~U(-.20,.20)|保留候选±20%|材料及家具影响显热储能有物理依据；没有本三类型的有效RC热容统计，范围为研究假设，定量弱|改变蓄热与恢复路径|
-|基础边际支付c0|USD/kWh|0.50|0.50|为与V1连续而保留，低于历史加州住宅1美元/kWh锚点；非新英格兰实际费率|所有正净削减的线性部分|
-|参考削减rref|0.05Ebase/180，kWh|任意固定削减量|由重算基线得出，见config/economic_parameters.json|模型推导，约1.2kWh，相当于每户六小时基线电量的平均5%；主问题求解检验联合可行性，不宣称每户都能提供这一值|为β提供量纲清楚的锚点|
-|较高边际支付cref|USD/kWh|未固定|rref处1.00|历史加州住宅ELRP固定支付数量级；把它变成曲线上的边际点是研究选择|限定补偿递增幅度|
-|β|(cref-c0)/rref，USD/kWh²|0.10|约0.417，随本次基线准确计算|参考点标定，非真实合同估计；敏感性0.5、1、2倍|抑制过于集中向少数住户分配削减|
-|γ|C(rref)/(1°C²×2h)，USD/(°C²h)|0.25|约0.450，准确值见配置|课程权衡标定，无支付意愿实测依据；敏感性0.5、1、2倍|将单户1°C偏离持续2小时与参考补偿作同量级比较|
-
-采用截断正态而非均匀温度分布，是为了让中间偏好占比高、同时避免超出原舒适/命令边界；不是RECS拟合结论。保留20°C中心是控制增量实验的群体中心，不代表全美或麻省平均。三个随机向量独立、固定种子20261114，按原180户顺序只生成一个实现，各场景共享。独立性同样是简化假设；不重抽、不按结果挑样本、不调整住户节点。
-
-所有实际样本存于 `data/processed/heterogeneous/houses_180.csv`。Ram、Ca、设备最大性能、COP、控制器k_inst、得热、太阳方法、功率因数保持类型内相同。Ta0=Tm0=Tnormal；基线命令恒为Tnormal。更新前馈温度参考、180组精确ZOH矩阵和依赖Bd的控制器系数。初始状态不是长时段实际平衡的测量值，太阳和天气变化下基线室温仍可变化。
-
-## 2. 住户偏好与围护结构
-
-**EIA, “Table HC6.1 Space heating in U.S. homes, by housing unit type, 2020”**，2020 RECS，最终表2023年3月。
-[官方表](https://www.eia.gov/consumption/residential/data/2020/hc/pdf/HC%206.1.pdf)。有人在家的冬季白天温度分组含≤63、64–66、67–69、70、71–73、≥74°F，说明偏好并非一个共同数值。没有将表后半的相对标准误当作住户占比。19–21°C仅覆盖其中部分区间，因此不能宣称代表全国完整分布。
-
-**NREL/NLR, “ResStock Technical Reference Guide, 2025 Release 1”**，2025。
-[官方发布文档](https://natlabrockies.github.io/ResStock.github.io/assets/trd/ResStockTechnicalReferenceGuide_2025_1.pdf)，[数据版本入口](https://natlabrockies.github.io/ResStock.github.io/docs/data.html)。§8.4.5约第135页：供暖设定值基于EIA2020 RECS，依赖气候区、建筑类型、供暖形式及产权状态；选项跨55–80°F，55°F为空置。§8.3.5：渗透率采用LBNL住宅诊断数据库等资料，条件包含气候、面积、年代。这里支持的是相近房屋仍有差异的方法，不能把全存量ACH50跨度直接转换成同类型Rao±15%。本模型把综合围护损失放入单一Rao，未建立从ACH50、墙窗到等效热阻的逐项映射。
-
-## 3. 有效内部热容
-
-**Woods, Winkler, Christensen, Hancock，NREL/TP-5500-62456, “Using Whole-House Field Tests to Empirically Derive Moisture Buffering Model Inputs”**，2014。
-[DOE全文](https://www1.eere.energy.gov/buildings/publications/pdfs/building_america/using_whole_house_field_tests.pdf)。引言第1页区分空房轻质墙与有家具重质墙的显热温度响应，说明能量能储存在墙体和家具。本文主要研究湿容量；本项目只用其显热物理说明，**不把湿容量、含水量或湿缓冲倍率换算为Cm**。结构墙/地板是固定材料，家具是可移动内部蓄热，两者都可能进入简化等效热容，但并非所有材料都在六小时内充分参与。±20%是温和的敏感性尺度，非该报告测得分布。
-
-**Lee & Zhang, “Scalable Identification and Control of Residential Heat Pumps: A Minimal Hardware Approach”**，Applied Energy，2021。
-[作者研究稿](https://par.nsf.gov/servlets/purl/10304050)，[期刊页面](https://www.sciencedirect.com/science/article/pii/S0306261921000945)。住宅热泵与建筑参数需结合智能温控和电表数据辨识；这支持不能声称180套RC参数已由实际住宅验证。本次没有辨识新RC参数，也不引入论文中的MPC。
-
-## 4. 支付机制：不能混为递增边际补偿
-
-|机制类别|真实资料与年份|对本模型的含义|
+| Model input | Origin | Repository files |
 |---|---|---|
-|固定报名/年参与奖励|[National Grid MA ConnectedSolutions](https://www.nationalgrid.com/us/ma/electric/home/ways-to-save/energy-saving-programs/connectedsolutions)，检索2026：温控器最高100美元报名、20美元/年，约15次、夏季|不是每kWh费率，更不是寒潮热泵事件的逐户二次合同|
-|固定能量支付|[CPUC Emergency Load Reduction Program](https://www.cpuc.ca.gov/industries-and-topics/electrical-energy/electric-costs/demand-response-dr/emergency-load-reduction-program)：住宅Power Saver Rewards历史固定1美元/kWh，2025年末终止；非住宅2美元/kWh，ELRP其他组延续至2027|1美元只提供历史能量支付锚点；不能称住宅方案仍在2026实施|
-|批发市场/履约支付|[ISO-NE About Demand Resources](https://www.iso-ne.com/markets-operations/markets/demand-resources/about)，[实时市场FAQ](https://www.iso-ne.com/participate/support/faq/rt-market)，现行页面|批发LMP与容量履约按市场规则结算，不是直接给每个家庭C(r)的合同|
-|绩效相关奖励|ConnectedSolutions电池按系统/设置和绩效计算；ISO-NE容量Pay for Performance按履约|“绩效相关”不能自动推导出削减越深、同户边际费率越高；也不把美元/kW直接当美元/kWh|
-|阶梯支付|本轮资料没有确认与六小时住宅累计削减深度对应的美国实际阶梯合同|不将不同项目奖励档次或不同实验组费率误写成同户阶梯边际支付|
-|递增边际补偿|本项目C(r)=c0r+βr²/2；下述研究论文有凸调整成本|这是拟议课程支付函数。没有找到新英格兰已实施的同形住宅合同|
+| Regional load shape | ISO New England weekly load chart | [Load scaling](data/processed/heterogeneous/load_scaling_24.csv) |
+| Outdoor temperature | Boston Logan ASOS/METAR records archived by IEM | [Weather records](data/original/weather_BOS_raw.csv), [15-minute inputs](data/processed/heterogeneous/weather_24.csv) |
+| Solar radiation | NASA POWER hourly radiation | [API snapshot](data/original/solar_power.json), [weather inputs](data/processed/heterogeneous/weather_24.csv) |
+| Network topology, impedance and reference load | MATPOWER case33bw | [Original case](data/original/case33bw.m), [buses](data/processed/heterogeneous/buses.csv), [branches](data/processed/heterogeneous/branch_limits.csv) |
+| Heat pump performance | Mitsubishi Electric FS18 submittal, January 2024 edition | [Extracted manufacturer points](data/original/hp_source_test_points.csv) |
+| Internal sensible heat | LBNL occupant heat value, combined with study occupancy and appliance settings | [Base archetypes](data/v1_reference/archetypes.csv), [household HP inputs](data/processed/heterogeneous/hp_performance.csv) |
+| Household properties and placement | Fixed study archetypes, bus assignment and seeded variation | [180 households](data/processed/heterogeneous/houses_180.csv) |
+| Compensation calibration | Study base price and historical CPUC residential ELRP price reference | [Economic parameters](config/economic_parameters.json) |
+| Operating bounds and solver settings | Fixed study configuration | [Scenario configuration](config/scenarios.json), [optimization code](src/optimization.py) |
 
-**Gao & Lu, “Coordinated Optimization of Demand Response and Reconfiguration for Distribution Networks with Two-Stage Strategy”**, Processes 14(2),241，2026-01-09。
-[原始论文](https://www.mdpi.com/2227-9717/14/2/241)，§2.1式(1)采用线性与二次负荷调整成本；这是研究中的基础补偿与递增边际成本，非美国住宅已部署合同。其成本按时段功率量定义，本项目按事件累计kWh定义，参数单位不同；不抄用其系数、拓扑重构或算法。可为凸成本形式提供研究先例，不能验证本项目β数值或对真实用户意愿的预测。
+## 1. Event and regional load
 
-**Gillan, Zhou & Balandat / UC Berkeley / California Energy Commission, “Reinventing Residential Demand Response, Appendix E: Causal Effect of Short-Term Monetary Incentives and Automation on Residential Electricity Consumption”**, CEC-500-2021-019-APE，2021。
-[原始实验报告](https://www.energy.ca.gov/sites/default/files/2021-05/CEC-500-2021-019-APE.pdf)。随机实验结论有约12–14%响应，但所研究的变价激励敏感度小。不同随机组价位不是同一家庭的递增边际合同；也不能据二次曲线推断用户必然愿意接受更深削减。本模型由VPP直接选择已授权命令，不模拟住户接受/拒绝的行为。
+**Source:** ISO New England, *Weekly Market Summary: January 19–25, 2026*, page 15. [Official PDF](https://www.iso-ne.com/static-assets/documents/100031/we_2026_01_25_weekly_final.pdf) · [Saved PDF](data/original/iso_weekly_20260125.pdf)
 
-## 5. 经济标定和敏感性
+The afternoon event uses the blue **Actual Load** curve. Hourly values were extracted from the PDF's vector coordinates and rounded to 100 MW; the retained working reading precision is approximately ±300 MW.
 
-rref=0.05Ebase/180先从正常基线计算，cref=1美元/kWh，β=(1−0.5)/rref。C(rref)=0.75rref美元。γ=C(rref)/2，把1°C偏离2h的舒适罚与这笔支付比较；这只是透明的课程权重，不是实测热舒适价值。旧候选β=.10在r≈1.2处只增加约.12美元/kWh边际费率；新标定增加.50，因而更易解释。旧γ=.25不自动沿用。
+The six event hours are normalized by their maximum:
 
-9格使用β与γ各自默认值的0.5、1、2倍，住户实现及基线完全相同。线性对照用β=0，其余默认参数不变。齐次对照使用V1原类型RC及20°C正常温度重算自己的5%任务，经济系数仍用异质主例确定值，不另行标定。功率帽对照共享异质基线。各削减量的边际和累计支付实数见 `results/tables/compensation_reference.csv`。
+$$\lambda_t=\frac{L_t}{\max_{s\in\mathrm{event}}L_s}.$$
 
-## 6. 原有输入的继承边界
+Each hourly value is held for four control intervals. The resulting 24-point series scales the standard feeder's nodal reference loads. Demand values and normalized factors are stored together in [load_scaling_24.csv](data/processed/heterogeneous/load_scaling_24.csv).
 
-V1天气是BOS不规则METAR观测的区间中点线性插值；太阳为NASA POWER网格小时辐射，并非站点实测。热泵为制造商最大制热量与输入功率分别插值、再相除求COP，类型容量比例是研究设定。网络是MATPOWER case33bw而非真实新英格兰馈线；6/2.6 MVA支路上限为原研究假设。ISO负荷形状来自官方周报曲线近似数字化、按本窗口最大值归一化，非原始调度数据；不提升其精度声明。上述精确来源、原文件名与转换在 `data/v1_reference/DATA_SOURCES_v1.md`。新的背景负荷用原总参考节点负荷减去新HP基线，不能被解释为实测非HVAC负荷。
+| Setting | Value |
+|---|---|
+| Local event | January 25, 2026, 12:00–18:00 EST |
+| UTC event | January 25, 2026, 17:00–23:00 UTC |
+| Interval length | 0.25 h |
+| Control intervals / state times | 24 / 25 |
+| Normalization | Maximum load within the event |
 
-## 7. GitHub发布中的来源文件位置
+## 2. Weather and solar radiation
 
-发布保留既定数值结果，没有重新选窗口、标定或求解。原始天气CSV、NASA JSON、两份ISO周报PDF、MATPOWER源文件及制造商提取点放在[data/original](data/original)。原始来源说明见[DATA_SOURCES_v1.md](data/v1_reference/DATA_SOURCES_v1.md)：其中描述的是V1的数据处理过程与旧文件位置，不能把其旧公共温度、线性支付、γ或削减比例扫描当作V2配置。历史窗口提取与排名表现在保存在[data/v1_reference](data/v1_reference)，仅作来源证据，V2执行不会重新选择窗口。
+### Outdoor temperature
 
-V2运行所需的固定输入在[data/processed](data/processed)，以户级CSV、矩阵JSON、HP系数及baseline.npz为准；实际参数在[经济配置](config/economic_parameters.json)和[场景配置](config/scenarios.json)。历史MPC数据与程序仍由Git标签[midterm-final](https://github.com/okabe520/cold-snap-heat-pump-vpp/tree/midterm-final)保留，不与V2的BOS/ISO/NASA输入混用。
+**Source:** Iowa Environmental Mesonet, *ASOS/METAR Archive*, Boston Logan station BOS/KBOS, January 25–26, 2026. [Original query](https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BOS&data=tmpf&data=sknt&year1=2026&month1=1&day1=25&year2=2026&month2=1&day2=27&tz=Etc%2FUTC&format=onlycomma&latlon=yes&elev=no&missing=M&trace=T&direct=no&report_type=3&report_type=4)
+
+The saved records contain UTC timestamps and temperature in Fahrenheit. Regular and special METAR reports are retained. Temperature is linearly interpolated between surrounding observations at each control interval's midpoint, then converted:
+
+$$T_C=(T_F-32)\frac59.$$
+
+[weather_24.csv](data/processed/heterogeneous/weather_24.csv) retains the interval start, sampling midpoint, surrounding observation timestamps and temperature values. This series enters building disturbances, heat pump performance interpolation and controller feedforward.
+
+### Solar radiation
+
+**Source:** NASA POWER, hourly ALLSKY_SFC_SW_DWN, SYN1DEG, January 25, 2026; 42.3606°N, 71.0097°W; UTC. [API query](https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&longitude=-71.0097&latitude=42.3606&start=20260125&end=20260125&format=JSON&time-standard=UTC) · [Hourly data documentation](https://power.larc.nasa.gov/docs/services/api/temporal/hourly/)
+
+| Event hour, EST | Hourly radiation, Wh/m² |
+|---|---:|
+| 12:00–13:00 | 89.10 |
+| 13:00–14:00 | 95.28 |
+| 14:00–15:00 | 65.65 |
+| 15:00–16:00 | 39.33 |
+| 16:00–17:00 | 8.30 |
+| 17:00–18:00 | 0.00 |
+
+Over one hour these values equal average irradiance numerically in W/m². Each is held for four control intervals. The product is gridded radiation. Its conversion to building heat uses selected effective apertures of **8 / 10 / 12 m²** for A/B/C:
+
+$$Q_{\mathrm{sol},i,t}=\frac{GHI_tA_{\mathrm{eff},i}}{1000}\quad[\mathrm{kW_{th}}].$$
+
+The effective aperture combines window area, transmission, orientation and shading. The selected air/mass allocation is **0.5 / 0.5**.
+
+## 3. Buildings and internal gains
+
+### Base archetypes
+
+The following are the supplied study settings, retained in [archetypes.csv](data/v1_reference/archetypes.csv).
+
+| Parameter | Unit | A | B | C |
+|---|---|---:|---:|---:|
+| Participating households | count | 90 | 54 | 36 |
+| Floor area | ft² | 1,600 | 1,950 | 2,200 |
+| External resistance, $R_{ao}$ | K/kW | 2.632 | 3.571 | 5.000 |
+| Air–mass resistance, $R_{am}$ | K/kW | 0.450 | 0.400 | 0.350 |
+| Air capacitance, $C_a$ | kWh/K | 0.450 | 0.550 | 0.620 |
+| Mass capacitance, $C_m$ | kWh/K | 2.200 | 2.650 | 3.000 |
+| Equivalent occupancy | persons | 2.0 | 2.5 | 3.0 |
+| Appliance/lighting sensible gain | W/m² | 2.0 | 2.0 | 2.0 |
+| Effective solar aperture | m² | 8 | 10 | 12 |
+
+### Internal sensible heat
+
+**Source value:** Lawrence Berkeley National Laboratory, *Home Energy Saver: Internal Gains*: **230 Btu/h/person**, approximately 67.406346 W/person. [LBNL documentation](https://hes-documentation.lbl.gov/calculation-methodology/calculation-of-energy-consumption/heating-and-cooling-calculation/internal-gains)
+
+This value is combined with the study occupancy and appliance/lighting setting:
+
+$$Q_{\mathrm{int},k}=0.002A_k+N_{\mathrm{occ},k}\times230\times0.0002930710701722222.$$
+
+Here $A_k$ is in m² and $Q_{\mathrm{int}}$ is in kWth. The resulting A/B/C gains are **0.4321024203 / 0.5308377213 / 0.6109924144 kWth**. These fixed sensible gains enter the air-node balance.
+
+### Household variation and initialization
+
+The household distributions are selected study settings.
+
+| Parameter | Household definition |
+|---|---|
+| Normal thermostat temperature | $TN(20,0.5^2;19,21)$ °C; center 68°F, scale 0.9°F, bounds 66.2–69.8°F |
+| External resistance | $R_{ao,i}=R_{ao,k}[1+U(-0.15,0.15)]$ |
+| Mass capacitance | $C_{m,i}=C_{m,k}[1+U(-0.20,0.20)]$ |
+| Sampling | Independent parameter vectors; NumPy generator seed **20261114** |
+| Initial temperatures | $T_{a,i,0}=T_{m,i,0}=T_{\mathrm{normal},i}$ |
+| Normal baseline command | Constant $T_{\mathrm{normal},i}$ for each household |
+
+The realized values and original bus assignment are stored in [houses_180.csv](data/processed/heterogeneous/houses_180.csv). $R_{am}$, $C_a$, equipment scaling, controller gain, internal-gain settings and solar aperture remain fixed within each type.
+
+## 4. Heat pump performance and thermostat response
+
+### Manufacturer performance
+
+**Source:** Mitsubishi Electric, *MSZ-FS18NA-U1 / MUZ-FS18NAH-U1 Submittal*, form **202401**, page 1. [Manufacturer PDF](https://www.mitsubishitechinfo.ca/sites/default/files/SB_MSZ-FS18NA-U1_MUZ-FS18NAH-U1_202401.pdf) · [Saved numerical extraction](data/original/hp_source_test_points.csv)
+
+| Outdoor temperature, °F (°C) | Maximum electrical input, kW | Maximum heat, Btu/h | Maximum heat, kWth |
+|---|---:|---:|---:|
+| −13 (−25) | 2.63 | 17,100 | 5.0115153 |
+| 5 (−15) | 3.25 | 23,000 | 6.7406346 |
+| 17 (−8.333333) | 3.82 | 27,000 | 7.9129189 |
+| 47 (8.333333) | 3.99 | 30,000 | 8.7921321 |
+
+Conversion: **1 Btu/h = 0.0002930710701722222 kWth**. Maximum electrical input and thermal output are interpolated separately at each interval's outdoor temperature; $COP=Q_{\max}/P_{\max}$. The interpolation domain is −25 to 8.333333°C.
+
+### Equipment scaling
+
+Type-specific reference inputs are study settings applied to the manufacturer curve.
+
+| Setting | A | B | C |
+|---|---:|---:|---:|
+| Maximum electrical input at 5°F (−15°C), kW | 6.8 | 5.1 | 3.7 |
+| Scale applied to both electrical and thermal maxima | 6.8/3.25 | 5.1/3.25 | 3.7/3.25 |
+| Controller gain $k_{\mathrm{inst}}$, kW/K | 3.40 | 2.55 | 1.85 |
+
+The interval COP is applied to modeled average electrical input. Each household's capacity, COP, gains and response coefficients are saved in [hp_performance.csv](data/processed/heterogeneous/hp_performance.csv).
+
+### Controller coefficients
+
+The controller uses the study setting $\alpha=0.5$. Effective coefficients are calculated from the household's discrete air-node input coefficient $B_{d,a}$:
+
+$$P_{\mathrm{bias},i,t}=\frac{(T_{\mathrm{normal},i}-T_{\mathrm{out},t})/R_{ao,i}-Q_{\mathrm{int},i}-Q_{\mathrm{sol},i,t}}{COP_{i,t}},$$
+
+$$d_{i,t}=1+\alpha k_{\mathrm{inst},i}B_{d,a,i}COP_{i,t},\qquad k_{\mathrm{eff},i,t}=\frac{k_{\mathrm{inst},i}}{d_{i,t}},\qquad P_{\mathrm{bias,eff},i,t}=\frac{P_{\mathrm{bias},i,t}}{d_{i,t}}.$$
+
+Electrical input follows the original thermostat-response equation with $0\le P^{HP}_{i,t}\le P_{\max,i,t}$. Thermal output is $COP_{i,t}P^{HP}_{i,t}$.
+
+## 5. Distribution network and background load
+
+**Source:** MATPOWER, *case33bw.m*, the Baran–Wu 33-bus radial benchmark. [MATPOWER source](https://raw.githubusercontent.com/MATPOWER/matpower/master/data/case33bw.m) · [Repository snapshot](data/original/case33bw.m)
+
+The closed-branch topology, impedances and static nodal P/Q values are retained: **33 buses, 32 closed branches, 3,715 kW and 2,300 kvar** of static reference demand.
+
+| Parameter | Value | Origin |
+|---|---|---|
+| Line-to-line voltage base | 12.66 kV | MATPOWER case |
+| Total three-phase power base | 10 MVA | MATPOWER case |
+| Impedance base | 16.02756 Ω | $12.66^2/10$ |
+| Slack voltage | 1.00 pu | Study setting |
+| Voltage bounds | 0.90–1.05 pu | Study setting |
+| Capacity: 1–2, 2–3, 3–4, 4–5, 5–6 | 6,000 kVA each | Study setting |
+| Capacity: remaining 27 closed branches | 2,600 kVA each | Study setting |
+| Heat pump power factor | 0.98 lagging | Study setting |
+
+Branch capacities are assigned study limits; the source case's rateA entries are zero. The selected limits are saved in [branch_limits.csv](data/processed/heterogeneous/branch_limits.csv).
+
+Nodal reference demand uses the regional scaling factor. Background load is computed by subtracting the participating heat pumps' normal baseline:
+
+$$P^{bg}_{n,t}=\lambda_tP^0_n-\sum_{i\in H_n}P^{base}_{i,t},\qquad Q^{bg}_{n,t}=\lambda_tQ^0_n-\sum_{i\in H_n}P^{base}_{i,t}\tan(\arccos0.98).$$
+
+The results are in [bus_loads_24.csv](data/processed/heterogeneous/bus_loads_24.csv). LinDistFlow uses squared voltage, lossless branch balances and exact apparent-power capacity circles. Network power in kW/kvar is divided by the 10,000 kVA base for per-unit equations.
+
+## 6. Comfort, terminal state and task
+
+These are the study's retained operating settings.
+
+| Parameter | Current value |
+|---|---|
+| Thermostat command bounds | 18–22.5°C / 64.4–72.5°F |
+| Indoor air bounds, states 1–24 | 18–22.5°C / 64.4–72.5°F |
+| Terminal air deviation from the individual baseline | ±5/9°C / ±1°F |
+| Terminal mass constraint | Disabled |
+| Setpoint ramp constraint | Disabled |
+| Electrical-power lower bound | 0 kW |
+| Main aggregate power constraint | $\sum_iP^{HP}_{i,t}\le\sum_iP^{base}_{i,t}$ for every interval |
+| Cumulative reduction task | 5% of the corresponding six-hour baseline |
+
+The heterogeneous baseline is **4,315.407575283949 kWh** and the fixed main task is **215.77037876419746 kWh**, calculated with $\Delta t=0.25$ h. [Baseline summary](data/processed/heterogeneous/baseline_summary.json) · [Baseline arrays](data/processed/heterogeneous/baseline.npz)
+
+The homogeneous comparison restores base-type R/C values and 20°C normal commands, then calculates its own baseline and 5% task. Its inputs are stored under [homogeneous](data/processed/homogeneous).
+
+## 7. Compensation and comfort weight
+
+Household payment uses positive net event reduction:
+
+$$r_i=\max(E_{\mathrm{red},i},0),\qquad C_i(r_i)=c_0r_i+\frac{\beta}{2}r_i^2,\qquad c_i^{marginal}=c_0+\beta r_i.$$
+
+**Price reference:** California Public Utilities Commission, *Emergency Load Reduction Program*. The historical residential Power Saver Rewards group paid **$1/kWh** for incremental reduction through the 2025 program year. This supplies the higher marginal-price reference used in calibration. [CPUC program description](https://www.cpuc.ca.gov/industries-and-topics/electrical-energy/electric-costs/demand-response-dr/emergency-load-reduction-program)
+
+| Parameter | Current value | Selection |
+|---|---|---|
+| Base price $c_0$ | 0.50 USD/kWh | Retained study base price |
+| Reference reduction $r_{ref}$ | 1.1987243264677636 kWh | $0.05E_{base}/180$ |
+| Reference marginal price $c_{ref}$ | 1.00 USD/kWh | Historical residential ELRP price reference |
+| Curvature $\beta$ | 0.41711008024116053 USD/kWh² | $(c_{ref}-c_0)/r_{ref}$ |
+| Comfort weight $\gamma_C$ | 0.4495216224254114 USD/(°C²h) | $C(r_{ref})/(1\mathrm{°C}^2\times2\mathrm{h})$ |
+| Equivalent $\gamma_F$ | 0.13874124148932448 USD/(°F²h) | $\gamma_C/3.24$ |
+
+The increasing-marginal schedule and comfort valuation are study settings. The nine combinations use 0.5×, 1× and 2× the default β and γ; the linear comparison sets β to zero. See [economic_parameters.json](config/economic_parameters.json) and [compensation_reference.csv](results/tables/compensation_reference.csv).
+
+## 8. Derived inputs and numerical conventions
+
+Continuous 2R2C matrices are built from each household's R/C values. Exact zero-order-hold discretization uses the augmented matrix exponential at **0.25 h**, producing 180 sets of $A_d$, $B_d$ and $E_d$, followed by the controller-coefficient calculation.
+
+| Quantity | File |
+|---|---|
+| Household parameters and bus assignment | [houses_180.csv](data/processed/heterogeneous/houses_180.csv) |
+| Continuous and discrete RC matrices | [building_matrices.json](data/processed/heterogeneous/building_matrices.json) |
+| COP, capacity, gains and controller coefficients | [hp_performance.csv](data/processed/heterogeneous/hp_performance.csv) |
+| Baseline commands, powers, air/mass temperatures and backgrounds | [baseline.npz](data/processed/heterogeneous/baseline.npz) |
+| Time, bounds, bases and scenario settings | [scenarios.json](config/scenarios.json) |
+| Economic calibration and sensitivity multipliers | [economic_parameters.json](config/economic_parameters.json) |
+
+Calculations use Celsius and SI units. Fahrenheit display follows $T_F=1.8T_C+32$; differences scale by 1.8, squared-temperature comfort by 3.24, and its weight by $1/3.24$. States are indexed 0–24 and intervals 0–23. The comfort objective evaluates states 1–24.
+
+The environment is pinned in [requirements.txt](requirements.txt). The active solver is CLARABEL with absolute/relative gap and feasibility tolerances of $10^{-8}$ and a 200-iteration limit.

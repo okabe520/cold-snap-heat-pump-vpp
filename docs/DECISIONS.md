@@ -20,7 +20,7 @@ This is a curated account of choices supported by the surviving implementation, 
 
 **Decision.** Use the established Baran–Wu/MATPOWER radial benchmark with lossless LinDistFlow, preserving its topology and impedances. Accept lower network detail in exchange for a compact, inspectable model. Do not imply that either standard feeder is geographically representative of New England merely because regional weather and demand inform the scenario.
 
-**Outcome.** Network physics can be checked alongside the household decisions. The result is a benchmark feasibility study rather than a three-phase utility planning assessment. See [sources §6](../DATA_SOURCES.md#6-原有输入的继承边界) and [feeder_model.py](../src/feeder_model.py).
+**Outcome.** Network physics can be checked alongside the household decisions. The result is a benchmark feasibility study rather than a three-phase utility planning assessment. See [network data sources](../DATA_SOURCES.md#5-distribution-network-and-background-load) and [feeder_model.py](../src/feeder_model.py).
 
 ## D02 — Replace rolling MPC with a fixed event optimization
 
