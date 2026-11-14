@@ -1,0 +1,3 @@
+scenario,mean_air_deficit_trough_state_index,first_recovery_interval_index,first_recovery_start_hour_EST
+main_5pct,22,22,17.5
+comparison_no_cap,23,23,17.75

@@ -1,0 +1,9 @@
+{
+  "air_lower_bound_count": 0,
+  "air_upper_bound_count": 0,
+  "command_lower_bound_count": 1,
+  "command_upper_bound_count": 0,
+  "terminal_lower_bound_count": 180,
+  "terminal_upper_bound_count": 0,
+  "aggregate_cap_binding_intervals": 2
+}

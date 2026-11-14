@@ -1,0 +1,19 @@
+{
+  "c0_USD_per_kWh": 0.5,
+  "reference_marginal_USD_per_kWh": 1.0,
+  "reference_reduction_kWh": 1.1987243264677636,
+  "beta_USD_per_kWh2": 0.41711008024116053,
+  "gamma_USD_per_C2h": 0.4495216224254114,
+  "comfort_reference_C2h": 2.0,
+  "random_seed": 20261114,
+  "beta_multipliers": [
+    0.5,
+    1,
+    2
+  ],
+  "gamma_multipliers": [
+    0.5,
+    1,
+    2
+  ]
+}

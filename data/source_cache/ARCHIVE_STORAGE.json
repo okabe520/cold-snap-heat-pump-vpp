@@ -1,9 +1,0 @@
-{
-  "noaa_lcd_2026.csv": {
-    "archive_path": "raw/noaa_lcd_2026.csv.gz",
-    "encoding": "gzip, lossless, deterministic mtime=0",
-    "original_bytes": 6636344,
-    "uncompressed_sha256": "88669da6a4574c01ddbf7aecfe701c618f9c8d62aad09719049b6fc19f76e330",
-    "source_manifest_semantics": "Original retrieval manifest names and hashes refer to uncompressed source bytes. The portable data check verifies them after decompression."
-  }
-}

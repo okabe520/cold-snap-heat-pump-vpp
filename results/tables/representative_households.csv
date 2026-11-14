@@ -1,0 +1,4 @@
+archetype,house_id,selection,net_reduction_kWh
+A,H059,nearest within-type median reduction,1.2080531466880302
+B,H066,nearest within-type median reduction,1.2148783286282523
+C,H138,nearest within-type median reduction,1.1399127214654357

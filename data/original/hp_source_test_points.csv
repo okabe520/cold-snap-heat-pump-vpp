@@ -1,0 +1,5 @@
+﻿outdoor_temp_F,outdoor_temp_C,Q_max_Btu_h,P_max_kW,Q_max_kWth,COP_from_Q_over_P,COP_displayed,source_id,performance_definition
+-13,-25.0,17100,2.63,5.011515299945,1.9055191254543726,1.91,S03,maximum capacity paired with maximum input
+5,-15.0,23000,3.25,6.74063461396111,2.074041419680342,2.07,S03,maximum capacity paired with maximum input
+17,-8.333333333333334,27000,3.82,7.91291889465,2.071444736819372,2.07,S03,maximum capacity paired with maximum input
+47,8.333333333333334,30000,3.99,8.792132105166665,2.2035418809941514,,S03,maximum capacity paired with maximum input

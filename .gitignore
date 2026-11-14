@@ -23,3 +23,7 @@ desktop.ini
 .env.*
 # Accepted results, figures and required inputs are intentionally tracked.
 .reproduction/
+
+# V2 local caches, environments and generated browser report
+work/
+reports/*.html

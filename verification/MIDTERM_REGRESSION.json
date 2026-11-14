@@ -1,8 +1,0 @@
-{
-  "all_passed": true,
-  "absolute_tolerance": 1e-06,
-  "maximum_absolute_difference": 0.0,
-  "trajectory_arrays_compared": 45,
-  "summary_fields_compared": 69,
-  "parameter_selection": false
-}
