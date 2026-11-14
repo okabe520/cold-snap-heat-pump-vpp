@@ -66,4 +66,4 @@ V1天气是BOS不规则METAR观测的区间中点线性插值；太阳为NASA PO
 
 发布保留既定数值结果，没有重新选窗口、标定或求解。原始天气CSV、NASA JSON、两份ISO周报PDF、MATPOWER源文件及制造商提取点放在[data/original](data/original)。原始来源说明见[DATA_SOURCES_v1.md](data/v1_reference/DATA_SOURCES_v1.md)：其中描述的是V1的数据处理过程与旧文件位置，不能把其旧公共温度、线性支付、γ或削减比例扫描当作V2配置。历史窗口提取与排名表现在保存在[data/v1_reference](data/v1_reference)，仅作来源证据，V2执行不会重新选择窗口。
 
-V2运行所需的固定输入在[data/processed](data/processed)，以户级CSV、矩阵JSON、HP系数及baseline.npz为准；实际参数在[经济配置](config/economic_parameters.json)和[场景配置](config/scenarios.json)。历史MPC数据与程序仍由Git标签[midterm-final](https://github.com/okabe520/cold-snap-heat-pump-mpc/tree/midterm-final)保留，不与V2的BOS/ISO/NASA输入混用。
+V2运行所需的固定输入在[data/processed](data/processed)，以户级CSV、矩阵JSON、HP系数及baseline.npz为准；实际参数在[经济配置](config/economic_parameters.json)和[场景配置](config/scenarios.json)。历史MPC数据与程序仍由Git标签[midterm-final](https://github.com/okabe520/cold-snap-heat-pump-vpp/tree/midterm-final)保留，不与V2的BOS/ISO/NASA输入混用。

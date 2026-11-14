@@ -2,7 +2,7 @@
 
 **Version 2 — centralized, deterministic, six-hour open-loop optimization.** This repository coordinates 180 residential heat pumps to meet a fixed cumulative demand-response requirement while accounting for household comfort, compensation and a modeled distribution network.
 
-The repository retains its historical `cold-snap-heat-pump-mpc` name. The active implementation is Version 2; the former rolling MPC prototype is available in [Git history](https://github.com/okabe520/cold-snap-heat-pump-mpc/tree/midterm-final), rather than as a competing execution path. The repository's existing visibility is unchanged.
+The active implementation is Version 2. The former rolling MPC prototype is available in [Git history](https://github.com/okabe520/cold-snap-heat-pump-vpp/tree/midterm-final), rather than as a competing execution path. The repository's existing visibility is unchanged.
 
 ## Motivation and scope
 
