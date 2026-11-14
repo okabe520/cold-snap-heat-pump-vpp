@@ -1,0 +1,91 @@
+"""Local VelaGrid UI, read-only accepted results, and isolated unchanged-model runs."""
+from pathlib import Path
+import os,sys,json,io,zipfile,mimetypes,subprocess,time,threading,uuid,argparse,webbrowser
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from urllib.parse import urlparse,parse_qs,unquote
+ROOT=Path(__file__).resolve().parent;sys.dont_write_bytecode=True
+for sub in ['tmp','mpl','runs']:(ROOT/'work'/sub).mkdir(parents=True,exist_ok=True)
+os.environ['TEMP']=os.environ['TMP']=str(ROOT/'work/tmp');os.environ['MPLCONFIGDIR']=str(ROOT/'work/mpl');os.environ['OPENBLAS_NUM_THREADS']='1'
+from adapter import catalog,detail,paths,read_json,MODEL
+LOCK=threading.Lock();ACTIVE=None
+
+def start_job(case):
+ global ACTIVE
+ allowed={x['id'] for x in catalog()}
+ if case not in allowed:raise ValueError('Choose a saved scenario to solve')
+ with LOCK:
+  if ACTIVE and ACTIVE.poll() is None:raise ValueError('An optimization is already running')
+  jid=uuid.uuid4().hex[:12];out=ROOT/'work/runs'/jid;out.mkdir();(out/'job.json').write_text(json.dumps({'id':jid,'scenario':case,'state':'queued','phase':'Queued','started_at':time.time()}),encoding='utf-8')
+  log=(out/'worker.log').open('w',encoding='utf-8');ACTIVE=subprocess.Popen([sys.executable,'-B',str(ROOT/'bridge_worker.py'),'--job',jid,'--case',case],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));log.close();return {'id':jid}
+
+class Handler(BaseHTTPRequestHandler):
+ def log_message(self,*args):pass
+ def send(self,data,kind='application/json; charset=utf-8',status=200,filename=None):
+  self.send_response(status);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-cache');self.send_header('X-Content-Type-Options','nosniff')
+  if filename:self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
+  self.end_headers();self.wfile.write(data)
+ def json(self,obj,status=200):self.send(json.dumps(obj,ensure_ascii=False,allow_nan=False).encode('utf-8'),status=status)
+ def do_GET(self):
+  try:self.get()
+  except (BrokenPipeError,ConnectionResetError):pass
+  except (ValueError,FileNotFoundError,KeyError):self.json({'error':'Not found'},404)
+  except Exception as e:self.json({'error':str(e)},500)
+ def get(self):
+  parsed=urlparse(self.path);path=unquote(parsed.path)
+  if path=='/api/health':return self.json({'status':'ok','model':'vpp-v2','mode':'open-loop'})
+  if path=='/api/catalog':
+   runs=[]
+   for p in sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True)[:20]:
+    job=read_json(p)
+    if job['state']=='done':runs.append({'id':job['result_id'],'label':'New solve · '+job['id'][:6]})
+   return self.json({'scenarios':catalog(),'runs':runs,'economic':read_json(MODEL/'config/economic_parameters.json'),'config':read_json(MODEL/'config/scenarios.json')})
+  if path=='/api/active':
+   jobs=sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True)
+   for p in jobs:
+    obj=read_json(p)
+    if obj['state'] in ['queued','running']:return self.json(obj)
+   return self.json(None)
+  if path.startswith('/api/scenarios/'):return self.json(detail(path.split('/')[-1]))
+  if path.startswith('/api/jobs/'):
+   jid=path.split('/')[-1]
+   if len(jid)!=12 or not jid.isalnum():raise ValueError()
+   obj=read_json(ROOT/'work/runs'/jid/'job.json');obj['elapsed_s']=obj.get('elapsed_s',time.time()-obj['started_at']);return self.json(obj)
+  if path=='/api/export':
+   case=parse_qs(parsed.query).get('case',['main_5pct'])[0];model,out=paths(case);s=read_json(out/'summary.json');kind='homogeneous' if s['homogeneous'] else 'heterogeneous';buf=io.BytesIO()
+   with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
+    z.writestr('selected_scenario.json',json.dumps(s,indent=2))
+    for p in out.iterdir():
+     if p.is_file():z.write(p,'results/'+p.name)
+    for name in ['houses_180.csv','bus_loads_24.csv','building_matrices.json','baseline.npz']:z.write(model/'data/processed'/kind/name,'inputs/'+name)
+    for name in ['scenarios.json','economic_parameters.json']:z.write(model/'config'/name,'config/'+name)
+   return self.send(buf.getvalue(),'application/zip',filename='VelaGrid_'+case+'.zip')
+  if path.startswith('/documents/'):
+   names={'report':MODEL/'reports/optimization_results_v2.md','sources':MODEL/'DATA_SOURCES.md','decisions':MODEL/'docs/DECISIONS.md'};p=names.get(path.split('/')[-1])
+   if p is None:raise ValueError()
+   return self.send(p.read_bytes(),'text/plain; charset=utf-8')
+  if path.startswith('/figures/'):
+   p=(MODEL/'results/figures'/path.split('/')[-1]).resolve();base=(MODEL/'results/figures').resolve()
+   if not p.is_relative_to(base) or p.suffix!='.png':raise ValueError()
+   return self.send(p.read_bytes(),'image/png')
+  rel='index.html' if path=='/' else path.removeprefix('/web/');target=(ROOT/'web'/rel.lstrip('/')).resolve()
+  if not target.is_relative_to((ROOT/'web').resolve()) or not target.is_file():raise ValueError()
+  kind=mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
+  if target.suffix in ['.html','.js','.css']:kind+='; charset=utf-8'
+  return self.send(target.read_bytes(),kind)
+ def do_POST(self):
+  try:
+   if self.path!='/api/run':return self.json({'error':'Not found'},404)
+   size=int(self.headers.get('Content-Length','0'))
+   if size<=0 or size>2048:raise ValueError('Invalid request')
+   obj=json.loads(self.rfile.read(size));return self.json(start_job(obj.get('scenario','main_5pct')),202)
+  except ValueError as e:self.json({'error':str(e)},400)
+  except Exception as e:self.json({'error':str(e)},500)
+
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8766);ap.add_argument('--no-browser',action='store_true');args=ap.parse_args();server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler);url=f'http://127.0.0.1:{args.port}/';print('VelaGrid VPP · '+url,flush=True)
+ if not args.no_browser:threading.Timer(.8,lambda:webbrowser.open(url)).start()
+ try:server.serve_forever()
+ except KeyboardInterrupt:pass
+ finally:server.server_close()
+
+if __name__=='__main__':main()

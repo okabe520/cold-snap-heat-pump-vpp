@@ -1,0 +1,18 @@
+"""Open an existing VelaGrid instance or start the local server."""
+from pathlib import Path
+import os,sys,json,urllib.request,webbrowser,socket
+ROOT=Path(__file__).resolve().parent;sys.dont_write_bytecode=True
+for folder in ['tmp','mpl']:(ROOT/'work'/folder).mkdir(parents=True,exist_ok=True)
+os.environ['TEMP']=os.environ['TMP']=str(ROOT/'work/tmp');os.environ['MPLCONFIGDIR']=str(ROOT/'work/mpl')
+def main():
+ port=8766
+ try:
+  with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/health',timeout=2) as r:existing=json.load(r)
+  if existing.get('model')=='vpp-v2':webbrowser.open(f'http://127.0.0.1:{port}/');return
+ except Exception:pass
+ try:
+  from server import main as serve
+ except ImportError as e:
+  print('Missing dependency:',e);print(f'Install: python -m pip install --cache-dir "{ROOT / "work/pip-cache"}" -r "{ROOT.parent / "requirements.txt"}"');return
+ sys.argv=[sys.argv[0],'--port',str(port)];serve()
+if __name__=='__main__':main()

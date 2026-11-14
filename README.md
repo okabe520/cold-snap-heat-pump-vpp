@@ -4,6 +4,20 @@
 
 The active implementation is Version 2. The former rolling MPC prototype is available in [Git history](https://github.com/okabe520/cold-snap-heat-pump-vpp/tree/midterm-final), rather than as a competing execution path. The repository's existing visibility is unchanged.
 
+## Interactive platform
+
+The [VelaGrid VPP Studio](platform/README.md) presents the accepted results and can invoke the original model for a fresh solve. It includes portfolio, household, network, economic–comfort and model-input views.
+
+After installing the pinned dependencies, run from the repository root:
+
+```text
+python -B platform/launch.py
+```
+
+On Windows, double-click [platform/START_PLATFORM.bat](platform/START_PLATFORM.bat). Open `http://127.0.0.1:8766/`. The platform uses the existing root model and data; new solves write to ignored `platform/work/runs/`.
+
+![VelaGrid VPP Studio](platform/screenshots/overview.jpg)
+
 ## Motivation and scope
 
 Extreme cold can concentrate electric heating demand in New England. A virtual power plant can coordinate thermostat commands across households, using their thermal flexibility to provide a specified reduction while keeping temperatures and network operation within modeled limits.
@@ -162,6 +176,7 @@ Without `--force`, `main`/`all` reuse existing scenario summaries. Use `--force`
 
 ```text
 run.py, verify.py          Entry point and saved-result physical checks
+platform/                 VelaGrid UI, result adapters and isolated solver jobs
 src/                      Input preparation, baseline, physical models,
                           convex optimization, result export and plotting
 config/                   Accepted physical/scenario and economic settings
