@@ -6,7 +6,7 @@ The active implementation is Version 2. The former rolling MPC prototype is avai
 
 ## Interactive platform
 
-The [VelaGrid VPP Studio](platform/README.md) presents the accepted results and can invoke the original model for a fresh solve. It includes portfolio, household, network, economic–comfort and model-input views.
+The local [VelaGrid VPP Studio](platform/README.md) adds a personalized household reward preview using the same 180-home optimization engine. The winter schedule and three customer comfort inputs extend the solver's configuration. Accepted V2 results and the portfolio, household, network, economic–comfort and model-input views remain available under Advanced Analytics. The customer-platform extension was reviewed locally and approved for GitHub publication on November 18, 2026.
 
 After installing the pinned dependencies, run from the repository root:
 
@@ -14,7 +14,7 @@ After installing the pinned dependencies, run from the repository root:
 python -B platform/launch.py
 ```
 
-On Windows, double-click [platform/START_PLATFORM.bat](platform/START_PLATFORM.bat). Open `http://127.0.0.1:8766/`. The platform uses the existing root model and data; new solves write to ignored `platform/work/runs/`.
+On Windows, double-click [platform/START_PLATFORM.bat](platform/START_PLATFORM.bat). Open `http://127.0.0.1:8768/`. The platform uses the existing root model and data; new solves write to ignored `platform/work/runs/`. The launcher uses the project-local environment when present. See the [local review results](reports/customer_review.md) for compensation, baseline and feasibility checks.
 
 ![VelaGrid VPP Studio](platform/screenshots/overview.jpg)
 

@@ -21,11 +21,14 @@ def catalog():
  econ=read_json(MODEL/'config/economic_parameters.json');out=[]
  for p in (MODEL/'results/tables').glob('*/summary.json'):
   item=read_json(p);name=p.parent.name;item['id']=name;item['label']=LABELS.get(name,f"β ×{item['beta']/econ['beta_USD_per_kWh2']:g} · γ ×{item['gamma']/econ['gamma_USD_per_C2h']:g}");item['origin']='saved';out.append(item)
+ pointer=ROOT/'work/emergency_main.json'
+ if pointer.exists():
+  case=read_json(pointer)['result_id'];item=read_json(ROOT/'work/runs'/case[4:]/'results/tables'/case/'summary.json');item.update(id=case,label='Winter emergency',origin='local');out.append(item)
  out.sort(key=lambda s:(s['id']!='main_5pct',s['id'].startswith('comparison'),s['beta'],s['gamma']))
  return out
 
 def paths(case):
- if case in {x['id'] for x in catalog()}:return MODEL,MODEL/'results/tables'/case
+ if not case.startswith('run_') and case in {x['id'] for x in catalog()}:return MODEL,MODEL/'results/tables'/case
  if case.startswith('run_') and len(case)==16 and case[4:].isalnum():
   root=ROOT/'work/runs'/case[4:];out=root/'results/tables'/case
   if (out/'summary.json').is_file():return root,out
@@ -48,4 +51,4 @@ def detail(case):
  for limit in limits:
   f,t=int(limit['from_bus']),int(limit['to_bus']);rr=sorted([numeric(x) for x in br if int(x['from_bus'])==f and int(x['to_bus'])==t],key=lambda x:x['time_index']);branches.append({**numeric(limit),'id':f'{f}-{t}',**{key:[x[key] for x in rr] for key in ['P_kW','Q_kvar','S_kVA','loading_percent']}})
  start=datetime.fromisoformat(str(aggregate[0]['timestamp_local']));times=[(start+timedelta(minutes=15*i)).isoformat() for i in range(25)]
- return {'id':case,'summary':info,'houses':houses,'time':{'intervals':times[:24],'states':times,'step_minutes':15},'aggregate':{key:[x[key] for x in aggregate] for key in ['P_base_kW','P_control_kW','interval_reduction_kWh','cumulative_reduction_kWh']},'weather':{'outdoor_C':[w['outdoor_temp_C'] for w in weather],'solar_W_m2':[w['GHI_W_m2'] for w in weather]},'arrays':{'power':a['p'].tolist(),'thermal':a['qth'].tolist(),'command_C':a['setpoint'].tolist(),'air_C':a['ta'].tolist(),'mass_C':a['tm'].tolist(),'baseline_power':b['p'].tolist(),'baseline_air_C':b['ta'].tolist(),'baseline_mass_C':b['tm'].tolist(),'COP':cop,'P_max_kW':pmax},'network':{'nodes':nodes,'branches':branches}}
+ return {'customer':info.get('customer'),'id':case,'summary':info,'houses':houses,'time':{'intervals':times[:24],'states':times,'step_minutes':15},'aggregate':{key:[x[key] for x in aggregate] for key in ['P_base_kW','P_control_kW','interval_reduction_kWh','cumulative_reduction_kWh']},'weather':{'outdoor_C':[w['outdoor_temp_C'] for w in weather],'solar_W_m2':[w['GHI_W_m2'] for w in weather]},'arrays':{'power':a['p'].tolist(),'thermal':a['qth'].tolist(),'command_C':a['setpoint'].tolist(),'air_C':a['ta'].tolist(),'mass_C':a['tm'].tolist(),'baseline_power':b['p'].tolist(),'baseline_air_C':b['ta'].tolist(),'baseline_mass_C':b['tm'].tolist(),'COP':cop,'P_max_kW':pmax},'network':{'nodes':nodes,'branches':branches}}

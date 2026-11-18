@@ -11,6 +11,8 @@ This is a curated account of choices supported by the surviving implementation, 
 | [D05](#d05--retain-archetypes-but-represent-individual-households) | Why did households share trajectories? |
 | [D06](#d06--limit-aggregate-power-in-every-event-interval) | Why could an energy-reduction solution rebound? |
 | [D07](#d07--retain-the-network-without-manufacturing-congestion) | What is learned when network constraints are inactive? |
+| [D08](#d08--price-a-winter-scarcity-event) | How should an emergency event reward participants? |
+| [D09](#d09--personalize-one-enrolled-home) | How can one customer's comfort preferences enter the shared optimization? |
 
 ## D01 — Use the Baran–Wu 33-bus feeder
 
@@ -85,3 +87,20 @@ This is a curated account of choices supported by the surviving implementation, 
 ## Evidence and preservation boundary
 
 V2's [complete technical report](../reports/optimization_results_v2.md), [configuration](../config/economic_parameters.json), accepted inputs, all 12 results and eight figures remain the source of numerical claims. Compact V1 records explain the linear-cost and rebound decisions. The old MPC implementation and its original evidence remain accessible at [midterm-final](https://github.com/okabe520/cold-snap-heat-pump-vpp/tree/midterm-final), without duplicated executable trees, old manifests or obsolete source caches in current main. No model redesign, new parameter research or optimization campaign was performed for publication.
+
+
+## D08 — Price a winter scarcity event
+
+**Decision.** Add a separate local emergency schedule: F=$1, c0=$1.50/kWh and beta=$1.25/kWh². At 1.2 kWh, variable reward is $2.70 and total reward is $3.70. The $1 fixed component stays modest relative to the variable component at the portfolio's reference reduction. Recalibrate gamma to $1.3480869982463206/(°C²h) using variable reward at the unchanged reference share and 2 °C²h of discomfort.
+
+**Implementation.** The existing VPPProblem reads c0 and F from the run configuration; beta and gamma remain solver parameters. The objective includes variable compensation and weighted discomfort. Reporting separates fixed rewards, variable rewards, total compensation and weighted discomfort. Retail savings at $0.305/kWh are calculated afterward. The original V2 inputs and accepted results are preserved.
+
+**Evidence.** The adopted numerical references and representative payments appear in [Data Sources](../DATA_SOURCES.md#9-winter-emergency-compensation). The local review runs include the full revised main case, a linear-payment comparison and a doubled-comfort-weight comparison.
+
+## D09 — Personalize one enrolled home
+
+**Decision.** Put My Savings before Advanced Analytics, while retaining the original VelaGrid palette, typography, card styling and charts. Auto-Detect My Home retrieves the fixed H001 record. Customers edit three temperatures rather than building or equipment parameters.
+
+**Implementation.** Only the selected home's normal temperature and indoor bounds change. Its physical parameters and bus stay fixed; the other 179 homes retain their preferences. Existing preparation and baseline functions recompute feedforward, initial states, baseline energy and background loads. The shared solver then optimizes the complete 180-home network problem with its original thermostat bounds, aggregate cap and terminal recovery band. Each request creates a separate result; editing a preference hides the previous preview until a fresh solve completes.
+
+**Review boundary.** The frontend was implemented and reviewed locally before publication. The user explicitly approved GitHub upload on November 18, 2026.

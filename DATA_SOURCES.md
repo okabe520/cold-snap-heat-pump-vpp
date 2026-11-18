@@ -1,6 +1,6 @@
 # Data Sources
 
-Inputs and parameter values used by the current Version 2 optimization: **January 25, 2026, 12:00–18:00 EST**, 180 households and 24 fifteen-minute intervals.
+Physical inputs shared by Version 2 and the local customer-platform extension: **January 25, 2026, 12:00–18:00 EST**, 180 households and 24 fifteen-minute intervals.
 
 ## Input map
 
@@ -191,7 +191,7 @@ The heterogeneous baseline is **4,315.407575283949 kWh** and the fixed main task
 
 The homogeneous comparison restores base-type R/C values and 20°C normal commands, then calculates its own baseline and 5% task. Its inputs are stored under [homogeneous](data/processed/homogeneous).
 
-## 7. Compensation and comfort weight
+## 7. Archived V2 compensation and comfort weight
 
 Household payment uses positive net event reduction:
 
@@ -226,3 +226,44 @@ Continuous 2R2C matrices are built from each household's R/C values. Exact zero-
 Calculations use Celsius and SI units. Fahrenheit display follows $T_F=1.8T_C+32$; differences scale by 1.8, squared-temperature comfort by 3.24, and its weight by $1/3.24$. States are indexed 0–24 and intervals 0–23. The comfort objective evaluates states 1–24.
 
 The environment is pinned in [requirements.txt](requirements.txt). The active solver is CLARABEL with absolute/relative gap and feasibility tolerances of $10^{-8}$ and a 200-iteration limit.
+
+## 9. Winter emergency compensation
+
+The local customer platform uses [emergency_parameters.json](config/emergency_parameters.json). The original V2 economic configuration and saved results remain available for comparison.
+
+| Input | Adopted value | Basis |
+|---|---:|---|
+| Fixed participation reward, F | $1 per enrolled household per event | Selected event reward; 27% of total payment at 1.2 kWh |
+| Initial marginal rate, c0 | $1.50/kWh | Selected scarcity-event rate between the existing $1 residential and $2 non-residential ELRP reference levels |
+| Increasing marginal coefficient, beta | $1.25/kWh² | Selected escalation; marginal payment reaches $3/kWh at 1.2 kWh |
+| Comfort weight, gamma | $1.3480869982463206/(°C²h) | Variable reward at the unchanged 1.1987243265 kWh reference divided by 2 °C²h |
+| Retail electricity price | $0.305/kWh | User-selected Massachusetts residential all-in energy-price assumption |
+
+**Compensation reference:** [CPUC ELRP](https://www.cpuc.ca.gov/industries-and-topics/electrical-energy/electric-costs/demand-response-dr/emergency-load-reduction-program), reviewed November 17, 2026, lists $1/kWh for the residential 2022–2025 group and $2/kWh for non-residential participation. These reference levels motivate the selected event schedule. F, c0, beta and the increasing-marginal functional form are study choices.
+
+Payment is F + c0*r + beta*r²/2, where r is positive household net event reduction. Fixed rewards apply to the fixed set of 180 participants. The $180 participation total is reported separately from variable compensation. The solver minimizes variable compensation plus weighted discomfort. Retail savings and participation rewards are absent from that objective.
+
+| Positive event reduction | Fixed reward | Variable reward | Total DR reward | Marginal rate |
+|---|---:|---:|---:|---:|
+| 0 kWh | $1.00 | $0.00 | $1.00 | $1.50/kWh |
+| 0.5 kWh | $1.00 | $0.90625 | $1.90625 | $2.125/kWh |
+| 1.2 kWh | $1.00 | $2.70 | $3.70 | $3.00/kWh |
+| 2.0 kWh | $1.00 | $5.50 | $6.50 | $4.00/kWh |
+
+Comfort calibration uses only the variable reward: gamma = (1.5*r_ref + 0.625*r_ref²)/2. The reference remains fixed across customer experiments, so changes in a customer's baseline do not silently change the payment schedule or the comfort weight.
+
+### Retail bill savings
+
+No retail price was present in the executable V2 economic configuration or the archived midterm configuration. The adopted $0.305/kWh is the user's specified uniform simulation price. Benchmark context is [EIA Electric Power Annual, Table 2.10](https://www.eia.gov/electricity/annual/table.php?t=epa_02_10.html), which reports a 2025 Massachusetts residential average of 30.41 cents/kWh. The model uses the chosen flat energy price to value changes in purchased electricity; fixed utility charges stay constant.
+
+Bill savings = 0.305 * signed household net energy reduction. Total customer benefit = fixed reward + variable reward + bill savings. A household with increased net consumption therefore has negative bill savings. All financial totals are calculated in Python from the solved trajectories.
+
+## 10. Personalized household inputs
+
+The customer record is H001 from the fixed [180-household realization](data/processed/heterogeneous/houses_180.csv). Profile retrieval returns the same physical record on each request. Customer inputs supply preferred temperature and minimum/maximum indoor air temperatures. The default display is Fahrenheit; conversion to Celsius occurs before model preparation.
+
+The selected household keeps its archetype, bus, R/C parameters and heat pump curves. Its normal preference, initial air/mass temperatures and feedforward coefficients are updated through the existing preparation code. Indoor comfort bounds are household-specific; thermostat commands retain the separate 18–22.5°C equipment limits. The other 179 households retain their values.
+
+The existing baseline simulator regenerates the selected home's normal trajectory, portfolio baseline and nodal background subtraction. The reduction task is always 5% of that updated portfolio baseline. Every customer run uses all 180 homes, all 24 intervals and the complete network-constrained CLARABEL formulation. Terminal air recovery remains ±5/9°C relative to the updated individual baseline.
+
+Source inputs and original V2 results stay in place. New input snapshots, job logs and results are saved in platform/work/runs/ on the project drive. Customer exports include the solved trajectories, actual configuration, fixed household realization and regenerated baseline.

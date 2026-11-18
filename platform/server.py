@@ -7,15 +7,18 @@ ROOT=Path(__file__).resolve().parent;sys.dont_write_bytecode=True
 for sub in ['tmp','mpl','runs']:(ROOT/'work'/sub).mkdir(parents=True,exist_ok=True)
 os.environ['TEMP']=os.environ['TMP']=str(ROOT/'work/tmp');os.environ['MPLCONFIGDIR']=str(ROOT/'work/mpl');os.environ['OPENBLAS_NUM_THREADS']='1'
 from adapter import catalog,detail,paths,read_json,MODEL
+from customer import home,economics,preferences
 LOCK=threading.Lock();ACTIVE=None
 
-def start_job(case):
+def start_job(case,customer=None):
  global ACTIVE
- allowed={x['id'] for x in catalog()}
+ allowed={x['id'] for x in catalog()}|{'customer','emergency_main'}
+ if case=='customer':customer=preferences(customer or {})
  if case not in allowed:raise ValueError('Choose a saved scenario to solve')
  with LOCK:
   if ACTIVE and ACTIVE.poll() is None:raise ValueError('An optimization is already running')
   jid=uuid.uuid4().hex[:12];out=ROOT/'work/runs'/jid;out.mkdir();(out/'job.json').write_text(json.dumps({'id':jid,'scenario':case,'state':'queued','phase':'Queued','started_at':time.time()}),encoding='utf-8')
+  (out/'request.json').write_text(json.dumps({'interactive':True,**({'customer':customer} if customer else {})}),encoding='utf-8')
   log=(out/'worker.log').open('w',encoding='utf-8');ACTIVE=subprocess.Popen([sys.executable,'-B',str(ROOT/'bridge_worker.py'),'--job',jid,'--case',case],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));log.close();return {'id':jid}
 
 class Handler(BaseHTTPRequestHandler):
@@ -33,17 +36,29 @@ class Handler(BaseHTTPRequestHandler):
  def get(self):
   parsed=urlparse(self.path);path=unquote(parsed.path)
   if path=='/api/health':return self.json({'status':'ok','model':'vpp-v2','mode':'open-loop'})
+  if path=='/api/home':return self.json(home())
+  if path=='/api/customer/latest':
+   for p in sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True):
+    job=read_json(p)
+    if job['state']=='done' and job['scenario']=='customer':return self.json(detail(job['result_id']))
+   return self.json(None)
   if path=='/api/catalog':
    runs=[]
    for p in sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True)[:20]:
     job=read_json(p)
-    if job['state']=='done':runs.append({'id':job['result_id'],'label':'New solve · '+job['id'][:6]})
-   return self.json({'scenarios':catalog(),'runs':runs,'economic':read_json(MODEL/'config/economic_parameters.json'),'config':read_json(MODEL/'config/scenarios.json')})
+    if job['state']=='done':
+     info=read_json(p.parent/'results/tables'/job['result_id']/'summary.json')
+     if info.get('customer'):label=f"My home · {info['customer']['preferred_C']*1.8+32:.1f}°F"
+     elif job['scenario']=='emergency_main':label='Winter · linear' if info['beta']==0 else 'Winter · comfort ×2' if info['gamma']>economics()['gamma_USD_per_C2h']*1.5 else 'Winter emergency'
+     else:label='Re-run · '+job['scenario']
+     if not any(c['id']==job['result_id'] for c in catalog()):runs.append({'id':job['result_id'],'label':label})
+   return self.json({'scenarios':catalog(),'runs':runs,'economic':read_json(MODEL/'config/economic_parameters.json'),'config':read_json(MODEL/'config/scenarios.json'),'emergency':economics()})
   if path=='/api/active':
    jobs=sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True)
    for p in jobs:
     obj=read_json(p)
-    if obj['state'] in ['queued','running']:return self.json(obj)
+    request=read_json(p.parent/'request.json') if (p.parent/'request.json').exists() else {}
+    if obj['state'] in ['queued','running'] and request.get('interactive'):return self.json(obj)
    return self.json(None)
   if path.startswith('/api/scenarios/'):return self.json(detail(path.split('/')[-1]))
   if path.startswith('/api/jobs/'):
@@ -56,7 +71,9 @@ class Handler(BaseHTTPRequestHandler):
     z.writestr('selected_scenario.json',json.dumps(s,indent=2))
     for p in out.iterdir():
      if p.is_file():z.write(p,'results/'+p.name)
-    for name in ['houses_180.csv','bus_loads_24.csv','building_matrices.json','baseline.npz']:z.write(model/'data/processed'/kind/name,'inputs/'+name)
+    for name in ['houses_180.csv','bus_loads_24.csv','building_matrices.json','baseline.npz','hp_performance.csv','weather_24.csv','branch_limits.csv','buses.csv']:z.write(model/'data/processed'/kind/name,'inputs/'+name)
+    if (model/'customer.json').exists():z.write(model/'customer.json','inputs/customer.json')
+    if (MODEL/'config/emergency_parameters.json').exists():z.write(MODEL/'config/emergency_parameters.json','config/emergency_parameters.json')
     for name in ['scenarios.json','economic_parameters.json']:z.write(model/'config'/name,'config/'+name)
    return self.send(buf.getvalue(),'application/zip',filename='VelaGrid_'+case+'.zip')
   if path.startswith('/documents/'):
@@ -74,10 +91,10 @@ class Handler(BaseHTTPRequestHandler):
   return self.send(target.read_bytes(),kind)
  def do_POST(self):
   try:
-   if self.path!='/api/run':return self.json({'error':'Not found'},404)
+   if self.path not in ['/api/run','/api/customer/run']:return self.json({'error':'Not found'},404)
    size=int(self.headers.get('Content-Length','0'))
    if size<=0 or size>2048:raise ValueError('Invalid request')
-   obj=json.loads(self.rfile.read(size));return self.json(start_job(obj.get('scenario','main_5pct')),202)
+   obj=json.loads(self.rfile.read(size));return self.json(start_job('customer' if self.path=='/api/customer/run' else obj.get('scenario','emergency_main'),obj.get('customer')),202)
   except ValueError as e:self.json({'error':str(e)},400)
   except Exception as e:self.json({'error':str(e)},500)
 

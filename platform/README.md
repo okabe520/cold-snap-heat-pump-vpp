@@ -1,41 +1,53 @@
 # VelaGrid VPP Studio
 
-An interactive interface for the completed Version 2 model: portfolio results, individual household schedules, the 33-bus feeder, economic–comfort comparisons and model inputs.
+A local residential reward preview and the existing V2 research workspace, using one shared 180-household optimization engine.
 
-## Start
+## Launch
 
-From the repository root, using Python 3.11:
+On this workstation, double-click [START_PLATFORM.bat](START_PLATFORM.bat), or run from the repository root:
 
-```text
-python -m pip install --cache-dir ./work/pip-cache -r requirements.txt
-python -B platform/launch.py
+```powershell
+.\work\venv\Scripts\python.exe -X utf8 -B platform\launch.py
 ```
 
-On Windows, double-click [START_PLATFORM.bat](START_PLATFORM.bat). The interface opens at `http://127.0.0.1:8766/`.
+Open **http://127.0.0.1:8768/**. Set VELAGRID_PORT to choose another port. The launcher uses the project-local environment when present. On a new installation, install the root requirements into a local virtual environment with its package cache and temporary directories on the project drive.
 
-## Workspace
+## My Savings
 
-| Page | Contents |
+1. Select **Auto-Detect My Home** to retrieve the same enrolled H001 record.
+2. Set preferred, minimum and maximum indoor temperatures, in °F or °C.
+3. Select **Optimize My Savings**. A complete 180-home/network solve usually takes several minutes.
+4. View computed rewards, bill savings, heating power, thermostat commands and indoor temperature. Edit comfort inputs to run another preview with the same physical home.
+
+The default equipment command range remains 64.4–72.5°F, separate from customer indoor bounds. Validation messages identify incompatible preferences. Changing an input hides the previous result until the new solve completes.
+
+## Economics
+
+The local winter schedule is in [emergency_parameters.json](../config/emergency_parameters.json): fixed participation $1, c0=$1.50/kWh, beta=$1.25/kWh² and gamma=$1.3480869982463206/(°C²h). At 1.2 kWh reduction, total DR reward is $3.70. Retail bill savings use $0.305/kWh and signed net reduction.
+
+The solver minimizes variable compensation plus weighted discomfort. Fixed payments and retail savings are reported separately. Parameter sources and calibration are in [Data Sources](../DATA_SOURCES.md#9-winter-emergency-compensation).
+
+## Advanced Analytics
+
+The original Overview, Households, Network, Trade-offs and Model pages remain available. The scenario menu includes the local winter main result, saved V2 comparisons and new runs. The original nine-point V2 comparison grid retains its original economics; selected live results show their own actual rates and outputs. Temperature switching and result export remain available.
+
+**Export** includes solved trajectories, the run's economic configuration, household inputs, heat pump inputs, feeder inputs and regenerated baseline. Customer exports also include the three submitted preferences.
+
+## Integration
+
+| File | Role |
 |---|---|
-| Overview | Baseline/control power, cumulative reduction, temperatures, compensation, comfort and network metrics |
-| Households | 180 homes, type filters, thermostat commands, electrical/thermal power, air/mass states, RC parameters and interval schedules |
-| Network | 33 buses, 32 branches, voltage matrix, P/Q/S flows and timeline navigation |
-| Trade-offs | Nine β/γ combinations, compensation curves and three focused comparisons |
-| Model | Objective, constraints, household distributions, weather, solar and heat pump performance |
+| customer.py | Fixed profile retrieval, input validation and personalized preparation through existing model functions |
+| bridge_worker.py | Isolated full 180-home/network solve and independent residual validation |
+| server.py | Loopback API, asynchronous jobs and export |
+| adapter.py | Shared result serialization for customer and research views |
+| web/customer.js and customer.css | Customer journey using existing components, variables and chart functions |
+| ../src/optimization.py and results.py | Configurable c0, fixed-reward reporting and individual indoor bounds |
 
-Choose a scenario in the header. The temperature switch converts temperatures, differences, comfort metrics and comfort weights consistently between °F and °C. **Export** downloads the selected results, inputs and actual scenario settings. **Run again** starts a new solve with the selected preset and adds its result to the scenario menu.
+All new inputs, results, logs and caches are written under platform/work/. The original data/ and results/ stay unchanged. There is no duplicated optimization model or JavaScript dispatch model. The original research reproducer continues to use V2 defaults.
 
-## Model integration
+## Local review
 
-The platform reads the existing repository-root `src/`, `config/`, `data/`, `results/` and `reports/`. It does not contain a duplicate model tree.
+The full revised main, linear-payment comparison and doubled-comfort-weight comparison are run by scripts/run_emergency_checks.py. The validation report is [customer_review.md](../reports/customer_review.md). Real browser captures are in [screenshots/customer-review](screenshots/customer-review).
 
-- `adapter.py` reads accepted outputs without rewriting them.
-- `bridge_worker.py` imports the original `load`, `simulate`, `VPPProblem`, `validate` and `save` functions from the root model.
-- Each solve copies inputs into `platform/work/runs/<id>/` and writes all new results there. Original model files and accepted results remain untouched.
-- `server.py` serves the interface on loopback and exposes the result, export and asynchronous job endpoints.
-
-The solver, equations, parameters, 180-household population, fixed event, 5% task and selected scenario constraints are unchanged. Live runs use the original complete network formulation. Job polling has no 180-second browser deadline.
-
-All runtime files, solver logs, temporary files and caches live in `platform/work/`, which Git ignores. There are no JavaScript package dependencies or external font/chart downloads.
-
-![Portfolio overview](screenshots/overview.jpg)
+GitHub publication was approved on November 18, 2026.
