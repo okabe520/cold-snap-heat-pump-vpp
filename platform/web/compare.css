@@ -1,0 +1,41 @@
+
+/* First-class scenario comparison; inherits VelaGrid's design tokens. */
+.compare-toolbar{display:flex;align-items:end;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.compare-toolbar>div:not(.compare-versus){display:flex;flex:1 1 250px;flex-direction:column;gap:8px;min-width:0}
+.compare-toolbar label{font-size:11px;letter-spacing:.12em;font-weight:700;color:#759089}
+.compare-toolbar select,.compare-drill select{min-width:0;width:100%;padding:11px 12px;border:1px solid #d9e5df;border-radius:9px;background:#f7faf8;color:#163b35;font:inherit}
+.compare-toolbar .compare-versus{font-size:11px;letter-spacing:.14em;font-weight:750;color:#6d9285;align-self:center;padding-top:20px}
+.compare-toolbar #compareExport{white-space:nowrap}
+.compare-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}
+.compare-stat{background:#fff;border:1px solid #e2eae5;border-radius:13px;padding:20px 18px;min-width:0}
+.compare-label{text-transform:uppercase;color:#658179;font-size:11px;letter-spacing:.07em;font-weight:700}
+.compare-values{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.compare-values>div{min-width:0}.compare-values span,.compare-diff span{display:block;color:#79928a;font-size:11px}
+.compare-values strong{display:block;margin-top:6px;font-weight:650;font-size:clamp(15px,1.5vw,22px);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.compare-diff{border-top:1px solid #e7eee9;margin-top:15px;padding-top:13px;font-size:16px;font-weight:650;color:#126952}
+.compare-diff span{margin-top:3px;font-weight:400}
+.compare-notice{padding:15px 18px;margin-bottom:16px;background:#fdf8ef;border:1px solid #ecdbbc;border-radius:10px;color:#785625;font-size:13px;line-height:1.6}
+.compare-notice strong{font-size:13px}.compare-notice p{margin:4px 0 0}
+.compare-chart-panel{margin-bottom:18px}
+.compare-plot{width:100%;height:auto;max-height:370px;display:block;overflow:visible;touch-action:pan-y}
+.compare-plot text{fill:#7f948e;font-size:12px}
+.compare-legend{display:flex;flex-wrap:wrap;gap:22px;margin:3px 0 16px 65px;font-size:12px;color:#53675f}
+.compare-legend span{display:inline-flex;align-items:center;gap:8px}
+.compare-legend i{display:block;width:15px;height:3px;border-radius:3px}
+.compare-timeline{display:flex;align-items:center;gap:14px;font-size:12px;color:#536e64}
+.compare-timeline input{flex:1;min-width:80px;accent-color:#19735f}
+.compare-time-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:18px 0 2px}
+.compare-time-values>div{background:#f4f9f6;border-radius:9px;padding:12px;min-width:0}
+.compare-time-values span,.compare-detail-grid span{font-size:11px;color:#6e8b81;display:block}
+.compare-time-values strong,.compare-detail-grid strong{font-size:14px;display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+.compare-drill{margin:16px 0}
+.compare-drill>.card{min-width:0}
+.compare-drill .card-head select{max-width:220px;font-size:12px}
+.compare-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 0}
+.compare-detail-grid>div{padding:12px;background:#f7faf8;border-radius:7px;min-width:0}
+.compare-detail-grid strong{overflow-wrap:anywhere}
+.compare-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.compare-footnote{font-size:12px;line-height:1.6;color:#75877c;margin:10px 0 18px}
+@media(max-width:1100px){.compare-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-time-values{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.compare-summary{grid-template-columns:1fr}.compare-time-values{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-toolbar .compare-versus{display:none}.compare-legend{margin-left:0}.compare-detail-grid{grid-template-columns:1fr}.compare-drill .card-head{flex-wrap:wrap}.compare-values strong{font-size:19px}}
+@media print{.compare-toolbar #compareExport,.compare-actions,.compare-timeline{display:none}.compare-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
