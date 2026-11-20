@@ -33,6 +33,37 @@ The original Overview, Households, Network, Trade-offs and Model pages remain av
 
 **Export** includes solved trajectories, the run's economic configuration, household inputs, heat pump inputs, feeder inputs and regenerated baseline. Customer exports also include the three submitted preferences.
 
+## Research-grade analysis workflow
+
+The platform is a working engineering interface, not a slide-only visualization. The original optimization model remains in `src/`; charts always use archived or newly solved trajectory data.
+
+### Compare scenarios
+
+Open **Advanced Analytics → Compare** to compare the accepted main, no-cap, linear-compensation and homogeneous-household scenarios. The page loads the original saved 180-home/24-interval API payloads, shows selectable aggregate power or cumulative energy trajectories, synchronizes the selected 15-minute interval with the household and feeder inspectors, and exports a machine-readable 24-row CSV comparison. Use the household and bus actions to open the same selected archived scenario in the existing full detail pages.
+
+Comparison safeguards explain when the cases do not share identical baselines or compensation coefficients. A difference in payment contract should never be called an optimization efficiency gain.
+
+### Engineering verification
+
+Open **Advanced Analytics → Verification** after choosing a scenario. The checks combine reported solver-validation metadata with arithmetic recomputed from the selected scenario summary: target fulfillment, baseline/control/reduction identity, thermal model residuals, thermostat and air constraints, voltage/branch limits and aggregate power cap. The page includes model provenance, the archival solution method and links to sources, research decisions and the technical report. Verification of archived results is **not** a new solver run; use **Run again** for a fresh solve.
+
+### Customer experience and engineering scope
+
+**Load Sample Home** retrieves one fixed example H001. It does not discover a real address, utility enrollment or device telemetry. Editing that home's preferred/minimum/maximum temperature requests a new **full 180-home network optimization**, rather than returning a fabricated instantaneous payout.
+
+The event is an offline deterministic scenario. The nominal network is a 33-bus reference feeder, not a surveyed New England feeder. The cap guarantees no *modeled event-period* portfolio excursion above baseline, not absence of rebound outside the six-hour horizon.
+
+### Quality checks
+
+- Choose `V2 · Main` in the scenario menu; compare it to `Without event power cap`. Confirm equal 215.770... kWh net reduction, and 43.9399... kW maximum no-cap above-baseline power.
+- Move the comparison slider to 17:45, confirm the no-cap schedule exceeds its baseline and capped schedule does not.
+- Switch to the linear or homogeneous comparison and confirm explanatory caveats appear as appropriate.
+- Inspect H001, then a feeder bus. Verify that the data matches the selected saved scenario, not a synthetic UI-only fixture.
+- Open Verification for V2 Main and for the no-cap comparison: the cap check reports **off** for no-cap rather than incorrectly applying an inactive requirement.
+- Export the comparison CSV and full selected-scenario ZIP. Confirm the CSV contains 24 intervals; ZIP contains the original trajectories and configuration.
+- Edit the customer comfort input; confirm that older results disappear until a new full solve completes.
+- Test at desktop and mobile widths. The existing UX remains available without entering the comparison page.
+
 ## Integration
 
 | File | Role |
