@@ -1,0 +1,157 @@
+name: Package VelaGrid V3 for Windows
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/v3-windows-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package exact approved V3 main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select exact main commit
+        run: |
+          git fetch origin 3974f44eecb1456e9ae6a2873eff6aa69d918af4
+          git checkout --detach 3974f44eecb1456e9ae6a2873eff6aa69d918af4
+          test "$(git rev-parse HEAD)" = "3974f44eecb1456e9ae6a2873eff6aa69d918af4"
+      - name: Build complete Windows launchable distribution
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import subprocess, hashlib
+          root=Path.cwd()
+          dist=Path('dist');dist.mkdir(exist_ok=True)
+          out=dist/'VelaGrid_V3_Windows_Complete.zip'
+          files=[Path(p.decode('utf-8')) for p in subprocess.check_output(['git','ls-files','-z']).split(b'\0') if p]
+          excluded={'.env','.env.local'}
+          files=[p for p in files if not any(part in ('work','.venv','venv','.git') for part in p.parts) and p.name not in excluded]
+          launch = r'''@echo off
+          setlocal EnableExtensions
+          title VelaGrid V3 - Residential Heat Pump VPP Studio
+          cd /d "%~dp0"
+          set "PYTHONUTF8=1"
+          set "PYTHONDONTWRITEBYTECODE=1"
+          set "PYTHONNOUSERSITE=1"
+          echo ==========================================================
+          echo             VelaGrid V3 - Windows Launcher
+          echo ==========================================================
+          echo Source: okabe520/cold-snap-heat-pump-vpp
+          echo Version: 3974f44eecb1456e9ae6a2873eff6aa69d918af4
+          echo.
+          if exist "work\venv\Scripts\python.exe" goto dependencies
+          echo [1/3] Looking for Python 3.12 ...
+          set "BOOTSTRAP="
+          py -3.12 -c "import sys; assert sys.version_info[:2] == (3,12)" >nul 2>&1
+          if not errorlevel 1 set "BOOTSTRAP=py -3.12"
+          if not defined BOOTSTRAP (
+              python -c "import sys; assert sys.version_info[:2] == (3,12)" >nul 2>&1
+              if not errorlevel 1 set "BOOTSTRAP=python"
+          )
+          if not defined BOOTSTRAP (
+              echo [ERROR] Please install Python 3.12 x64 from:
+              echo https://www.python.org/downloads/
+              echo On installation check: Add python.exe to PATH
+              echo Then double-click this file again.
+              pause
+              exit /b 1
+          )
+          if not exist "work\tmp" mkdir "work\tmp"
+          if not exist "work\pip-cache" mkdir "work\pip-cache"
+          echo [2/3] Creating a private Python environment inside this folder ...
+          %BOOTSTRAP% -m venv "work\venv"
+          if errorlevel 1 goto failed
+          :dependencies
+          if not exist "work\tmp" mkdir "work\tmp"
+          if not exist "work\pip-cache" mkdir "work\pip-cache"
+          set "TEMP=%CD%\work\tmp"
+          set "TMP=%TEMP%"
+          set "PY=work\venv\Scripts\python.exe"
+          if exist "work\venv\.velagrid_requirements_installed" goto start
+          echo [2/3] Installing pinned packages. Internet is needed on first launch.
+          "%PY%" -m pip install --cache-dir "%CD%\work\pip-cache" -r requirements.txt
+          if errorlevel 1 goto failed
+          echo Ready> "work\venv\.velagrid_requirements_installed"
+          :start
+          echo [3/3] Starting VelaGrid local web platform...
+          echo The web page will normally open automatically.
+          echo If not, open http://127.0.0.1:8768/ in your browser.
+          echo Keep this window open while using the platform.
+          echo.
+          "%PY%" -X utf8 -B "platform\launch.py"
+          if errorlevel 1 goto failed
+          exit /b 0
+          :failed
+          echo.
+          echo [ERROR] Startup or Python package installation failed.
+          echo Review the error above; do not delete the project data.
+          pause
+          exit /b 1
+          '''.replace('\n          ','\n').strip()+'\r\n'
+          guide = '''VELAGRID V3 - WINDOWS QUICK START
+          =================================
+          Version: current main @ 3974f44eecb1456e9ae6a2873eff6aa69d918af4
+          App: complete original repository with Python backend, frontend,
+               accepted optimization results, snapshots and heat-pump models.
+          
+          1. Extract the entire ZIP, do not run the launcher inside the ZIP.
+          2. Install Python 3.12 (64-bit) from https://www.python.org/downloads/
+             (check "Add python.exe to PATH" during installation).
+          3. Double-click START_VELAGRID_WINDOWS.bat at the project root.
+          4. On first launch, allow the script to install the pinned packages.
+             This requires Internet access. Future launches reuse the environment.
+          5. The browser opens automatically, or visit http://127.0.0.1:8768/.
+             Keep the terminal window open.
+          
+          PLATFORM PAGES
+          - My Savings: load sample H001, set temperature and optimize.
+          - Overview: portfolio power, 5% target, VPP payout.
+          - Households: browse 180 enrolled homes.
+          - Network: 33-bus feeder and 24 15-minute time steps.
+          - Shadow Prices: saved duals, KKT and sensitivity reports.
+          - Model: detailed engineering parameters and equipment curves.
+          
+          IMPORTANT
+          - The repository includes saved verified results for quick inspection.
+          - Computing a NEW 180-home optimization can take several minutes.
+          - Results are simulations, not real-time ISO-NE dispatch.
+          - If port 8768 is already used, the launcher may select the next port.
+          - Do not move only the .bat file: keep the entire project directory together.
+          - Original tracked code and datasets are unchanged.
+          
+          SOURCE: https://github.com/okabe520/cold-snap-heat-pump-vpp
+          '''.replace('\n          ','\n').strip()+'\n'
+          with ZipFile(out,'w',ZIP_DEFLATED,compresslevel=6,allowZip64=True) as z:
+              for p in files:
+                  assert p.is_file(), p
+                  z.write(p,'VelaGrid_V3/'+p.as_posix())
+              z.writestr('VelaGrid_V3/START_VELAGRID_WINDOWS.bat',launch)
+              z.writestr('VelaGrid_V3/READ_ME_FIRST.txt',guide)
+              z.writestr('VelaGrid_V3/SOURCE_COMMIT.txt','repository=okabe520/cold-snap-heat-pump-vpp\nbranch=main\ncommit=3974f44eecb1456e9ae6a2873eff6aa69d918af4\n')
+          with ZipFile(out) as z:
+              assert z.testzip() is None, 'corrupt ZIP member'
+              names=set(z.namelist())
+              required=['platform/launch.py','platform/START_PLATFORM.bat','platform/server.py','platform/web/app.js','platform/web/index.html','platform/web/shadow-prices.js','platform/web/vendor/katex/katex.min.js','src/optimization.py','config/emergency_parameters.json','results/v3_validation_dual_20261120/tables/default_summary.json','requirements.txt','START_VELAGRID_WINDOWS.bat']
+              for item in required:
+                  assert 'VelaGrid_V3/'+item in names,item
+              assert len(files)>300,len(files)
+              assert all('.env' not in n.split('/') for n in names)
+          print('FILES:',len(files),'ZIP_SIZE:',out.stat().st_size)
+          print('SHA256:',hashlib.sha256(out.read_bytes()).hexdigest())
+          print('ARCHIVE:',out)
+          PY
+      - name: Upload ZIP distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelaGrid-V3-Windows-Complete
+          path: dist/VelaGrid_V3_Windows_Complete.zip
+          retention-days: 10
+          if-no-files-found: error
