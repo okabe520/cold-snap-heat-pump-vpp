@@ -8,7 +8,7 @@ The platform provides a personalized customer workflow and an emergency compensa
 
 ![VelaGrid V3 personalized customer results](platform/screenshots/customer-review/results.jpg)
 
-[Customer homepage](platform/screenshots/customer-review/home.jpg) · [Overview](platform/screenshots/overview.jpg) · [Households](platform/screenshots/households.jpg) · [Network](platform/screenshots/network.jpg) · [Trade-offs](platform/screenshots/tradeoffs.jpg) · [Model](platform/screenshots/model-review/model.jpg) · [Heat-pump curves](platform/screenshots/model-review/equipment.jpg) · [Platform guide](platform/README.md)
+[Customer homepage](platform/screenshots/customer-review/home.jpg) · [Overview](platform/screenshots/overview-review/full-page.jpg) · [Households](platform/screenshots/household-review/temperature.jpg) · [Network](platform/screenshots/network.jpg) · [Shadow Prices](platform/screenshots/shadow-prices/full-page.jpg) · [Model](platform/screenshots/model-review/model.jpg) · [Heat-pump curves](platform/screenshots/model-review/equipment.jpg) · [Platform guide](platform/README.md)
 
 With the dependencies installed, launch from the repository root:
 
@@ -123,13 +123,13 @@ The customer workflow and research views use the same engine:
 
 | View | Contents |
 |---|---|
-| Overview | Portfolio power, energy reduction, compensation, comfort and network metrics |
-| Households | Each home's acceptable temperature interval, physical inputs, rewards, heating schedule and temperature trajectories |
+| Overview | Portfolio power, interval power reduction, total VPP payout, baseline temperature deviations and network metrics |
+| Households | Preferred temperatures, individual comfort limits, physical inputs, rewards and focused temperature trajectories |
 | Network | 33-bus topology, voltage, branch flows and interval navigation |
-| Trade-offs | Comparisons with matching physical inputs and comfort limits, total DR rewards and selected-result reward curves |
+| Shadow Prices | DR marginal costs, interval cap duals, household terminal multipliers, network duals, finite-difference validation and LaTeX KKT details |
 | Model | LaTeX equations, actual A/B/C parameters, operating bounds and heat-pump source points versus outdoor temperature |
 
-All pages and exports share the selected scenario. Fahrenheit/Celsius switching updates temperatures, comfort metrics and their coefficients together. Scenario comparisons require matching physical inputs, comfort limits and baselines. The Model page renders the objective in LaTeX and plots the four original heat-pump performance points against outdoor temperature, using the existing A/B/C equipment scaling.
+All pages and exports share the selected scenario. Fahrenheit/Celsius switching updates temperatures, comfort metrics and their coefficients together. Shadow Prices uses the exact selected published dual-analysis case; other runs show an unavailable state. The Model page renders the objective in LaTeX and plots the four original heat-pump performance points against outdoor temperature, using the existing A/B/C equipment scaling.
 
 The launcher restores published solved trajectories on first launch, without rerunning optimization. It recognizes servers from the same checkout and selects another available port when a different copy is already running. New personalized solves use the current emergency schedule.
 

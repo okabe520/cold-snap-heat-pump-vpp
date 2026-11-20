@@ -43,6 +43,13 @@ class Handler(BaseHTTPRequestHandler):
   parsed=urlparse(self.path);path=unquote(parsed.path)
   if path=='/api/health':return self.json({'status':'ok','model':'vpp-v3','mode':'open-loop','platform_root':str(ROOT)})
   if path=='/api/home':return self.json(home())
+  if path=='/api/shadow-prices':
+   from shadow_prices import selected_analysis
+   query=parse_qs(parsed.query);case=query.get('case',[''])[0];data=selected_analysis(case)
+   if query.get('download')==['1']:
+    if not data['available']:return self.json({'error':'No shadow-price data'},409)
+    return self.send(json.dumps(data,allow_nan=False,indent=2).encode(),'application/json; charset=utf-8',filename='VelaGrid_Shadow_Prices_'+data['case']+'.json')
+   return self.json(data)
   if path=='/api/customer/latest':
    for p in sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True):
     job=read_json(p)

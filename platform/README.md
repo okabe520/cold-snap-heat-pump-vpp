@@ -16,11 +16,17 @@ A fresh checkout restores three published V3 trajectory snapshots into `platform
 
 ## Shared scenario
 
-My Savings, Overview, Households, Network, Trade-offs, Model and Export use the same selected result. Scenario changes synchronize the enrolled home's solved preferences and financial results. Editing comfort inputs hides the previous personal preview until another solve completes.
+My Savings, Overview, Households, Network, Shadow Prices, Model and Export use the same selected result. Scenario changes synchronize the enrolled home's solved preferences and financial results. Editing comfort inputs hides the previous personal preview until another solve completes.
 
-Households displays each home's acceptable indoor-temperature interval in its table, detail and temperature chart. Physical thermostat bounds remain separate from indoor-air bounds.
+Households lists each home's preferred temperature. The individual detail retains its acceptable indoor-temperature interval. The air-temperature chart focuses on actual baseline, indoor and thermostat trajectories, including a comfort boundary only when it falls within the displayed range. Physical thermostat bounds remain separate from indoor-air bounds.
 
-Trade-offs compares results only when household inputs, comfort limits, baselines, equipment inputs, feeder inputs and fixed/linear rewards match. Beta and gamma may vary. Total DR rewards include participation; the optimization objective remains variable rewards plus weighted discomfort.
+Shadow Prices reads the published default, lower-preference and narrow-comfort dual-analysis cases. Its DR cost decomposition uses the saved central finite difference, with separate compensation and weighted-comfort contributions. Interval cap multipliers retain USD/kW units. Terminal duals divide by 1.8 when converting USD/°C to USD/°F. The default finite-difference table uses the actual H026 lower-bound multiplier. Lagrangian and constraint equations come directly from the V3 report; KKT residuals come from the selected case.
+
+The scenario menu names these three results explicitly. Uncomputed runs show an unavailable state; they never inherit the default multipliers. Export on this page downloads its own analysis dataset. The saved nine-case parameter sweep and its original assets remain unchanged.
+
+## Overview
+
+The four KPI cards report cumulative net reduction, total VPP payout including participation, mean absolute indoor-temperature deviation and minimum voltage. Temperature deviations are calculated from states 1–24 of the selected saved trajectories, excluding the fixed initial state. The bottom row contains objective breakdown and network capacity. Reduction mode displays interval power reduction in kW. The objective card contains variable compensation plus weighted comfort only.
 
 ## My Savings
 
@@ -47,7 +53,8 @@ Heat-pump charts use outdoor temperature on the horizontal axis. Four data point
 | server.py | Loopback API, jobs and export |
 | adapter.py | Selected inputs, results and comparison grouping |
 | web/model.js | Equations, household parameters and equipment source points |
-| web/economics.js | Matched comparisons and current reward curves |
+| shadow_prices.py | Exact scenario identity, saved duals, finite differences and report equations |
+| web/shadow-prices.js | DR decomposition, cap and terminal charts, network duals and KKT view |
 | web/vendor/katex/ | KaTeX 0.16.22 browser assets and MIT license |
 
 Export includes the selected trajectories, actual input/configuration snapshots and regenerated baseline. Customer exports include submitted preferences. Generated data, logs and caches stay under `platform/work/`. The optimization engine remains in `src/`.
@@ -56,4 +63,4 @@ See the [root README](../README.md) and [V3 analysis](../reports/V3_DUAL_SENSITI
 
 ## Screenshots
 
-[Customer results](screenshots/customer-review/results.jpg) · [Overview](screenshots/overview.jpg) · [Households](screenshots/households.jpg) · [Network](screenshots/network.jpg) · [Trade-offs](screenshots/tradeoffs.jpg) · [Model equations](screenshots/model-review/model.jpg) · [Heat-pump curves](screenshots/model-review/equipment.jpg)
+[Customer results](screenshots/customer-review/results.jpg) · [Overview](screenshots/overview-review/full-page.jpg) · [Households](screenshots/household-review/temperature.jpg) · [Network](screenshots/network.jpg) · [Shadow Prices](screenshots/shadow-prices/full-page.jpg) · [Model equations](screenshots/model-review/model.jpg) · [Heat-pump curves](screenshots/model-review/equipment.jpg)

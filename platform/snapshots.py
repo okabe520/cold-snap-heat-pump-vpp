@@ -7,8 +7,6 @@ ROOT=Path(__file__).resolve().parent
 MODEL=ROOT.parent
 
 def restore_published_results():
-    from adapter import catalog
-    if catalog():return
     sys.path.insert(0,str(MODEL))
     from customer import prepare_run
     from src.results import save,validate
@@ -16,6 +14,8 @@ def restore_published_results():
     source=MODEL/'results/v3_validation_dual_20261120'
     for number,name in enumerate(['default','lower_preferred','narrow_comfort'],1):
         jid=f'published{number:03d}';case='run_'+jid;work=ROOT/'work/runs'/jid
+        existing=work/'results/tables'/case/'summary.json'
+        if existing.exists() and json.loads(existing.read_text()).get('dual_analysis_case')==name:continue
         info=json.loads((source/'tables'/f'{name}_summary.json').read_text())
         customer=json.loads((source/'cases'/name/'customer.json').read_text())
         work.mkdir(parents=True,exist_ok=True)
@@ -30,6 +30,6 @@ def restore_published_results():
         r['network']=evaluate(d,r['p'],b['bgP'],b['bgQ'])
         check=validate(d,b,r,info['required_kWh'])
         if not check['validation_pass']:raise ValueError('Published result validation failed')
-        info.update(check,scenario=case,source_scenario='customer',customer=customer)
+        info.update(check,scenario=case,source_scenario='customer',customer=customer,dual_analysis_case=name)
         save(d,b,case,r,info)
         (work/'job.json').write_text(json.dumps(dict(id=jid,scenario='customer',state='done',phase='Ready',started_at=0,result_id=case,elapsed_s=0)))

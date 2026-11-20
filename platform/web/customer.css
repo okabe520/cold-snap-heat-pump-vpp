@@ -16,3 +16,36 @@
 .house-split{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .house-table-wrap{overflow:auto}.house-table-wrap .data-table{min-width:520px}
 @media(max-width:1100px){.house-split{grid-template-columns:1fr}.equation .paper-equation{font-size:16px}}
+
+.shadow-view #runButton{display:none}
+.shadow-dr{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.shadow-dr h2{font-size:18px;margin:0 0 14px;font-weight:550}
+.shadow-price-equation{font-size:22px;overflow:auto;color:var(--teal)}
+.shadow-price-equation .katex-display{margin:8px 0;text-align:left}
+.shadow-cost-bar{height:13px;margin:20px 0}
+.shadow-cost-values{display:flex;gap:28px;justify-content:space-between}
+.shadow-cost-values span{display:grid;grid-template-columns:8px 1fr;align-items:center;gap:8px;font-size:12px}
+.shadow-cost-values strong{grid-column:2;font-size:19px;font-weight:500;color:var(--ink)}
+.shadow-cost-values i{width:8px;height:8px;border-radius:50%}
+.shadow-controls{display:flex;gap:8px;flex-wrap:wrap}
+.shadow-controls select{max-width:140px;font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.shadow-panels{align-items:start}
+.shadow-panels .card-head{flex-wrap:wrap}
+.shadow-plot{height:210px;min-height:0}
+.shadow-plot svg{height:210px;width:100%;display:block}
+.shadow-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:17px;margin-top:10px}
+.shadow-stats label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+.shadow-stats strong{font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
+.shadow-panels .data-table td,.shadow-panels .data-table th{padding:12px 8px;white-space:nowrap}
+.shadow-table-unit{display:block;margin-top:6px;color:var(--text);font-size:inherit}
+.shadow-technical>summary{cursor:pointer;font-size:17px;color:var(--ink);font-weight:550}
+.shadow-technical-content{padding-top:24px}
+.shadow-technical-content h2{font-size:17px;font-weight:550;margin:24px 0 12px}
+.shadow-technical-content .paper-equation{font-size:15px}
+.shadow-kkt-equations{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.shadow-kkt-table td:last-child{text-align:right}
+.shadow-unavailable{padding:40px}
+.shadow-unavailable h2{font-size:20px;font-weight:500;margin:0 0 24px}
+.shadow-case-buttons{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:1200px){.shadow-panels{grid-template-columns:1fr}.shadow-dr{gap:24px}.shadow-price-equation{font-size:19px}.shadow-stats{gap:10px}}
+@media(max-width:760px){.shadow-dr{grid-template-columns:1fr;gap:16px}.shadow-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shadow-kkt-equations{grid-template-columns:1fr}.shadow-cost-values{gap:12px}.shadow-price-equation{font-size:17px}}

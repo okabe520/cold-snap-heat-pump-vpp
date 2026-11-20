@@ -48,7 +48,8 @@ def catalog():
   if not result.exists():continue
   item=read_json(result)
   if item.get('solver_status')!='optimal' or item.get('c0')!=e['c0_USD_per_kWh'] or item.get('fixed_reward_USD',0)!=e['fixed_reward_USD']:continue
-  if item.get('customer'):label=f"My home · {item['customer']['preferred_C']*1.8+32:.1f}°F"
+  if item.get('dual_analysis_case'):label={'default':'Default comfort','lower_preferred':'Lower preference','narrow_comfort':'Narrow comfort'}[item['dual_analysis_case']]
+  elif item.get('customer'):label=f"My home · {item['customer']['preferred_C']*1.8+32:.1f}°F"
   elif item['beta']==0:label='Linear compensation'
   elif abs(item['gamma']-2*e['gamma_USD_per_C2h'])<1e-8:label='Comfort ×2'
   else:label='Winter emergency'
