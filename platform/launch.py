@@ -12,8 +12,13 @@ def main():
  port=int(os.environ.get('VELAGRID_PORT','8768'))
  try:
   with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/health',timeout=2) as r:existing=json.load(r)
-  if existing.get('model')=='vpp-v2':webbrowser.open(f'http://127.0.0.1:{port}/');return
+  if existing.get('model')=='vpp-v3' and existing.get('platform_root')==str(ROOT):webbrowser.open(f'http://127.0.0.1:{port}/');return
  except Exception:pass
+ # A different checkout may already use the preferred port.
+ while True:
+  with socket.socket() as probe:
+   try:probe.bind(('127.0.0.1',port));break
+   except OSError:port+=1
  try:
   from server import main as serve
  except ImportError as e:

@@ -2,7 +2,7 @@
 let U={profile:null,prefs:null,result:null,dirty:false,error:'',busy:false,advanced:false};
 function homeArtwork(){return `<svg class="home-art" viewBox="0 0 420 300" fill="none" aria-hidden="true"><circle cx="255" cy="148" r="123" stroke="currentColor" opacity=".16"/><circle cx="255" cy="148" r="98" stroke="currentColor" opacity=".12"/><path d="M84 159 220 47l136 112M111 137v122h217V137" stroke="currentColor" stroke-width="3"/><path d="M199 259v-84h49v84M139 161h34v37h-34zM273 161h28v37h-28z" stroke="currentColor" stroke-width="2"/><path d="M71 259h289M220 17v-9M84 56l-8-8M356 56l8-8" stroke="currentColor" opacity=".4"/><path d="m340 221 13-22-4 18h14l-19 27 4-23z" fill="currentColor"/></svg>`}
 function customerPage(){
- const p=U.profile,r=U.result&&!U.dirty?U.result:null,busy=U.busy||!!S.job;
+ const p=U.profile,r=U.result?.id===S.case&&!U.dirty?U.result:null,busy=U.busy||!!S.job;
  if(!p)return `<section class="customer-hero"><div><h1>Stay warm.<br>Get rewarded.</h1><button class="button primary" id="detectHome">${icon('homes')}Auto-Detect My Home</button></div>${homeArtwork()}</section><section class="event-strip">${icon('temp')}<strong>Winter event</strong><span>Jan 25 · 12–6 PM EST</span></section>`;
  const q=U.prefs;
  return `<div class="page-heading"><h1>Your comfort. Your savings.</h1><span class="pill">Winter event</span></div>
@@ -18,7 +18,7 @@ function customerResults(d){
  <div class="results-actions"><button class="button secondary" id="downloadCustomer">${icon('download')}Export My Results</button><button class="text-button" data-page="overview">Advanced Analytics ${icon('arrow')}</button></div></section>`
 }
 function drawCustomer(){
- $('detectHome')?.addEventListener('click',async()=>{try{U.profile=await api('/api/home');U.prefs={...U.profile};U.result=await api('/api/customer/latest');if(U.result){U.prefs={...U.result.customer};await loadCase(U.result.id)}U.dirty=false;U.error='';render()}catch(e){notify(e.message)}});
+ $('detectHome')?.addEventListener('click',async()=>{try{U.profile=await api('/api/home');syncSelectedHome();render()}catch(e){notify(e.message)}});
  if(!U.profile)return;
  ['preferred_C','minimum_C','maximum_C'].forEach(key=>{ $(key).disabled=U.busy||!!S.job; $(key).addEventListener('input',e=>{
   const x=e.target.valueAsNumber;U.prefs[key]=S.unit==='F'?(x-32)/1.8:x;U.dirty=true;U.error='';$('comfortError').textContent='';$('personalResults')?.remove();if(!U.busy)$('optimizeSavings').innerHTML=icon('energy')+'Update My Savings';
@@ -32,7 +32,7 @@ function drawCustomer(){
  };
  if(U.result&&!U.dirty){const d=U.result,i=d.houses.findIndex(h=>h.house_id===U.profile.house_id),a=d.arrays;
  const ps=[{name:'Normal',values:extend(a.baseline_power[i]),color:C.gray,dash:true},{name:'Optimized',values:extend(a.power[i]),color:C.teal}];$('customerPowerLegend').innerHTML=legend(ps);chart('customerPower',ps,{unit:'kW',step:true,interval:true,height:280,title:'Your heating power'});
- const ts=[{name:'Normal indoor',values:a.baseline_air_C[i].map(temp),color:C.gray,dash:true},{name:'Indoor',values:a.air_C[i].map(temp),color:C.teal},{name:'Thermostat',values:extend(a.command_C[i].map(temp)),color:C.orange,step:true}];$('customerTempLegend').innerHTML=legend(ts);chart('customerTemp',ts,{unit:tunit(),height:280,title:'Your indoor temperature and thermostat'});
+ const ts=[{name:'Normal indoor',values:a.baseline_air_C[i].map(temp),color:C.gray,dash:true},{name:'Indoor',values:a.air_C[i].map(temp),color:C.teal},{name:'Thermostat',values:extend(a.command_C[i].map(temp)),color:C.orange,step:true},{name:'Minimum',values:Array(25).fill(temp(d.houses[i].comfort_min_C)),color:C.purple,dash:true},{name:'Maximum',values:Array(25).fill(temp(d.houses[i].comfort_max_C)),color:C.blue,dash:true}];$('customerTempLegend').innerHTML=legend(ts);chart('customerTemp',ts,{unit:tunit(),height:280,title:'Your indoor temperature and thermostat'});
  $('downloadCustomer').onclick=()=>location.href='/api/export?case='+encodeURIComponent(d.id);
  }
 }

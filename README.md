@@ -8,7 +8,7 @@ The platform provides a personalized customer workflow and an emergency compensa
 
 ![VelaGrid V3 personalized customer results](platform/screenshots/customer-review/results.jpg)
 
-[Customer homepage](platform/screenshots/customer-review/home.jpg) · [Advanced Analytics preview](platform/screenshots/customer-review/advanced.jpg) · [Platform guide](platform/README.md)
+[Customer homepage](platform/screenshots/customer-review/home.jpg) · [Overview](platform/screenshots/overview.jpg) · [Households](platform/screenshots/households.jpg) · [Network](platform/screenshots/network.jpg) · [Trade-offs](platform/screenshots/tradeoffs.jpg) · [Model](platform/screenshots/model-review/model.jpg) · [Heat-pump curves](platform/screenshots/model-review/equipment.jpg) · [Platform guide](platform/README.md)
 
 With the dependencies installed, launch from the repository root:
 
@@ -124,12 +124,14 @@ The customer workflow and research views use the same engine:
 | View | Contents |
 |---|---|
 | Overview | Portfolio power, energy reduction, compensation, comfort and network metrics |
-| Households | Individual inputs, allocations, heating schedules and temperature trajectories |
+| Households | Each home's acceptable temperature interval, physical inputs, rewards, heating schedule and temperature trajectories |
 | Network | 33-bus topology, voltage, branch flows and interval navigation |
-| Trade-offs | Economic–comfort grid, focused scenario comparisons and selected-result compensation curves |
-| Model | Equations, parameters, operating bounds, weather and equipment inputs |
+| Trade-offs | Comparisons with matching physical inputs and comfort limits, total DR rewards and selected-result reward curves |
+| Model | LaTeX equations, actual A/B/C parameters, operating bounds and heat-pump source points versus outdoor temperature |
 
-Fahrenheit/Celsius switching, result export and re-optimization are available. Each scenario displays its stored coefficients; live customer runs use the current emergency schedule.
+All pages and exports share the selected scenario. Fahrenheit/Celsius switching updates temperatures, comfort metrics and their coefficients together. Scenario comparisons require matching physical inputs, comfort limits and baselines. The Model page renders the objective in LaTeX and plots the four original heat-pump performance points against outdoor temperature, using the existing A/B/C equipment scaling.
+
+The launcher restores published solved trajectories on first launch, without rerunning optimization. It recognizes servers from the same checkout and selects another available port when a different copy is already running. New personalized solves use the current emergency schedule.
 
 ## Installation and reproduction
 

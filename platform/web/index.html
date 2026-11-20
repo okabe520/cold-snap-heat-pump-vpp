@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en-US">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16675e"><title>VelaGrid · VPP Studio</title><link rel="icon" href="/web/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/web/style.css"><link rel="stylesheet" href="/web/customer.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16675e"><title>VelaGrid · VPP Studio</title><link rel="icon" href="/web/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/web/vendor/katex/katex.min.css"><link rel="stylesheet" href="/web/style.css"><link rel="stylesheet" href="/web/customer.css"></head>
 <body class="customer-view">
 <aside class="sidebar" id="sidebar">
  <a class="brand" href="#customer"><img src="/web/mark.svg" alt=""><span>VELA<span class="brand-light">GRID</span><small>VPP STUDIO</small></span></a>
  <nav id="navigation" aria-label="Main navigation"></nav>
- <div class="sidebar-bottom"><span class="status-dot"></span><div><strong>Open-loop optimization</strong><span>V2 · 180 households</span></div><span class="version-mark">02</span></div>
+ <div class="sidebar-bottom"><span class="status-dot"></span><div><strong>Open-loop optimization</strong><span>VelaGrid</span></div><span class="version-mark">03</span></div>
 </aside>
 <div class="workspace">
  <header class="topbar"><button id="menuButton" class="icon-btn menu" aria-label="Open navigation">☰</button><div class="breadcrumb">VelaGrid <span>/</span> <strong id="breadcrumb">Overview</strong></div><div class="top-actions"><button class="unit-switch" id="unitButton" aria-label="Switch temperature units">°F</button><select id="scenarioSelect" aria-label="Scenario"></select><button id="exportButton" class="button secondary"><span id="exportIcon"></span>Export</button><button id="runButton" class="button primary"><span id="runIcon"></span>Run again</button></div></header>
@@ -14,5 +14,8 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="/web/customer.js"></script>
+<script src="/web/vendor/katex/katex.min.js"></script>
+<script src="/web/model.js"></script>
+<script src="/web/economics.js"></script>
 <script src="/web/app.js"></script>
 </body></html>

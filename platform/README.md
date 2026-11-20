@@ -1,53 +1,59 @@
 # VelaGrid VPP Studio
 
-A local residential reward preview and the existing V2 research workspace, using one shared 180-household optimization engine.
+A personalized heat-pump reward platform using the shared 180-household optimization engine.
 
 ## Launch
 
-On this workstation, double-click [START_PLATFORM.bat](START_PLATFORM.bat), or run from the repository root:
+Double-click [START_PLATFORM.bat](START_PLATFORM.bat), or run from the repository root:
 
 ```powershell
 .\work\venv\Scripts\python.exe -X utf8 -B platform\launch.py
 ```
 
-Open **http://127.0.0.1:8768/**. Set VELAGRID_PORT to choose another port. The launcher uses the project-local environment when present. On a new installation, install the root requirements into a local virtual environment with its package cache and temporary directories on the project drive.
+The preferred address is **http://127.0.0.1:8768/**. The launcher reuses a server only when it belongs to this checkout; otherwise it selects an available port. Set `VELAGRID_PORT` to choose a preferred port.
+
+A fresh checkout restores three published V3 trajectory snapshots into `platform/work/`, regenerates their display tables and validates physical residuals without optimizing again. Install the root requirements in a project-local environment, with package caches and temporary directories on the project drive.
+
+## Shared scenario
+
+My Savings, Overview, Households, Network, Trade-offs, Model and Export use the same selected result. Scenario changes synchronize the enrolled home's solved preferences and financial results. Editing comfort inputs hides the previous personal preview until another solve completes.
+
+Households displays each home's acceptable indoor-temperature interval in its table, detail and temperature chart. Physical thermostat bounds remain separate from indoor-air bounds.
+
+Trade-offs compares results only when household inputs, comfort limits, baselines, equipment inputs, feeder inputs and fixed/linear rewards match. Beta and gamma may vary. Total DR rewards include participation; the optimization objective remains variable rewards plus weighted discomfort.
 
 ## My Savings
 
-1. Select **Auto-Detect My Home** to retrieve the same enrolled H001 record.
-2. Set preferred, minimum and maximum indoor temperatures, in °F or °C.
-3. Select **Optimize My Savings**. A complete 180-home/network solve usually takes several minutes.
-4. View computed rewards, bill savings, heating power, thermostat commands and indoor temperature. Edit comfort inputs to run another preview with the same physical home.
+1. Select **Auto-Detect My Home** for the enrolled H001 profile.
+2. Set preferred, minimum and maximum indoor temperatures in °F or °C.
+3. Select **Optimize My Savings** to run the full 180-home/network model.
+4. View rewards, signed bill savings, heating, thermostat commands and indoor temperatures.
 
-The default equipment command range remains 64.4–72.5°F, separate from customer indoor bounds. Validation messages identify incompatible preferences. Changing an input hides the previous result until the new solve completes.
+The active [economic schedule](../config/emergency_parameters.json) sets participation at $1, linear reward at $1.50/kWh, beta at $1.25/kWh² and gamma at $1.3480869982463206/(°C²h). The $0.305/kWh retail rate affects bill-savings reporting only.
 
-## Economics
+## Model
 
-The local winter schedule is in [emergency_parameters.json](../config/emergency_parameters.json): fixed participation $1, c0=$1.50/kWh, beta=$1.25/kWh² and gamma=$1.3480869982463206/(°C²h). At 1.2 kWh reduction, total DR reward is $3.70. Retail bill savings use $0.305/kWh and signed net reduction.
+Equations use locally hosted KaTeX. The A/B/C table reads the selected result's actual inputs; varying resistance and thermal mass appear as ranges.
 
-The solver minimizes variable compensation plus weighted discomfort. Fixed payments and retail savings are reported separately. Parameter sources and calibration are in [Data Sources](../DATA_SOURCES.md#9-winter-emergency-compensation).
+Heat-pump charts use outdoor temperature on the horizontal axis. Four data points come from [the original manufacturer extraction](../data/original/hp_source_test_points.csv). Both electrical and thermal maxima use existing archetype scale factors; COP is their ratio. Lines connect the source points without generating additional points or extrapolated values. A/B/C COP coincides because the same factor scales both maxima. Event weather has its own time-series chart.
 
-## Advanced Analytics
-
-The original Overview, Households, Network, Trade-offs and Model pages remain available. The scenario menu includes the local winter main result, saved V2 comparisons and new runs. The original nine-point V2 comparison grid retains its original economics; selected live results show their own actual rates and outputs. Temperature switching and result export remain available.
-
-**Export** includes solved trajectories, the run's economic configuration, household inputs, heat pump inputs, feeder inputs and regenerated baseline. Customer exports also include the three submitted preferences.
-
-## Integration
+## Implementation
 
 | File | Role |
 |---|---|
-| customer.py | Fixed profile retrieval, input validation and personalized preparation through existing model functions |
-| bridge_worker.py | Isolated full 180-home/network solve and independent residual validation |
-| server.py | Loopback API, asynchronous jobs and export |
-| adapter.py | Shared result serialization for customer and research views |
-| web/customer.js and customer.css | Customer journey using existing components, variables and chart functions |
-| ../src/optimization.py and results.py | Configurable c0, fixed-reward reporting and individual indoor bounds |
+| customer.py | Profile, preference validation and input preparation |
+| bridge_worker.py | Full-model solve and residual validation |
+| snapshots.py | Restore published trajectories for first launch |
+| server.py | Loopback API, jobs and export |
+| adapter.py | Selected inputs, results and comparison grouping |
+| web/model.js | Equations, household parameters and equipment source points |
+| web/economics.js | Matched comparisons and current reward curves |
+| web/vendor/katex/ | KaTeX 0.16.22 browser assets and MIT license |
 
-All new inputs, results, logs and caches are written under platform/work/. The original data/ and results/ stay unchanged. There is no duplicated optimization model or JavaScript dispatch model. The original research reproducer continues to use V2 defaults.
+Export includes the selected trajectories, actual input/configuration snapshots and regenerated baseline. Customer exports include submitted preferences. Generated data, logs and caches stay under `platform/work/`. The optimization engine remains in `src/`.
 
-## Local review
+See the [root README](../README.md) and [V3 analysis](../reports/V3_DUAL_SENSITIVITY_ANALYSIS.md) for reproduction.
 
-The full revised main, linear-payment comparison and doubled-comfort-weight comparison are run by scripts/run_emergency_checks.py. The validation report is [customer_review.md](../reports/customer_review.md). Real browser captures are in [screenshots/customer-review](screenshots/customer-review).
+## Screenshots
 
-GitHub publication was approved on November 18, 2026.
+[Customer results](screenshots/customer-review/results.jpg) · [Overview](screenshots/overview.jpg) · [Households](screenshots/households.jpg) · [Network](screenshots/network.jpg) · [Trade-offs](screenshots/tradeoffs.jpg) · [Model equations](screenshots/model-review/model.jpg) · [Heat-pump curves](screenshots/model-review/equipment.jpg)

@@ -15,10 +15,16 @@ def start_job(case,customer=None):
  allowed={x['id'] for x in catalog()}|{'customer','emergency_main'}
  if case=='customer':customer=preferences(customer or {})
  if case not in allowed:raise ValueError('Choose a saved scenario to solve')
+ overrides={}
+ if case.startswith('run_'):
+  selected=detail(case);info=selected['summary'];customer=selected.get('customer')
+  overrides={k:info[k] for k in ['beta','gamma']}
+  case='customer' if customer else 'emergency_main'
+  if customer:customer=preferences(customer)
  with LOCK:
   if ACTIVE and ACTIVE.poll() is None:raise ValueError('An optimization is already running')
   jid=uuid.uuid4().hex[:12];out=ROOT/'work/runs'/jid;out.mkdir();(out/'job.json').write_text(json.dumps({'id':jid,'scenario':case,'state':'queued','phase':'Queued','started_at':time.time()}),encoding='utf-8')
-  (out/'request.json').write_text(json.dumps({'interactive':True,**({'customer':customer} if customer else {})}),encoding='utf-8')
+  (out/'request.json').write_text(json.dumps({'interactive':True,**overrides,**({'customer':customer} if customer else {})}),encoding='utf-8')
   log=(out/'worker.log').open('w',encoding='utf-8');ACTIVE=subprocess.Popen([sys.executable,'-B',str(ROOT/'bridge_worker.py'),'--job',jid,'--case',case],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));log.close();return {'id':jid}
 
 class Handler(BaseHTTPRequestHandler):
@@ -35,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
   except Exception as e:self.json({'error':str(e)},500)
  def get(self):
   parsed=urlparse(self.path);path=unquote(parsed.path)
-  if path=='/api/health':return self.json({'status':'ok','model':'vpp-v2','mode':'open-loop'})
+  if path=='/api/health':return self.json({'status':'ok','model':'vpp-v3','mode':'open-loop','platform_root':str(ROOT)})
   if path=='/api/home':return self.json(home())
   if path=='/api/customer/latest':
    for p in sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True):
@@ -43,16 +49,7 @@ class Handler(BaseHTTPRequestHandler):
     if job['state']=='done' and job['scenario']=='customer':return self.json(detail(job['result_id']))
    return self.json(None)
   if path=='/api/catalog':
-   runs=[]
-   for p in sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True)[:20]:
-    job=read_json(p)
-    if job['state']=='done':
-     info=read_json(p.parent/'results/tables'/job['result_id']/'summary.json')
-     if info.get('customer'):label=f"My home · {info['customer']['preferred_C']*1.8+32:.1f}°F"
-     elif job['scenario']=='emergency_main':label='Winter · linear' if info['beta']==0 else 'Winter · comfort ×2' if info['gamma']>economics()['gamma_USD_per_C2h']*1.5 else 'Winter emergency'
-     else:label='Re-run · '+job['scenario']
-     if not any(c['id']==job['result_id'] for c in catalog()):runs.append({'id':job['result_id'],'label':label})
-   return self.json({'scenarios':catalog(),'runs':runs,'economic':read_json(MODEL/'config/economic_parameters.json'),'config':read_json(MODEL/'config/scenarios.json'),'emergency':economics()})
+   return self.json({'scenarios':catalog(),'runs':[],'economic':economics(),'emergency':economics()})
   if path=='/api/active':
    jobs=sorted((ROOT/'work/runs').glob('*/job.json'),key=lambda p:p.stat().st_mtime,reverse=True)
    for p in jobs:
@@ -77,7 +74,7 @@ class Handler(BaseHTTPRequestHandler):
     for name in ['scenarios.json','economic_parameters.json']:z.write(model/'config'/name,'config/'+name)
    return self.send(buf.getvalue(),'application/zip',filename='VelaGrid_'+case+'.zip')
   if path.startswith('/documents/'):
-   names={'report':MODEL/'reports/optimization_results_v2.md','sources':MODEL/'DATA_SOURCES.md','decisions':MODEL/'docs/DECISIONS.md'};p=names.get(path.split('/')[-1])
+   names={'report':MODEL/'reports/V3_DUAL_SENSITIVITY_ANALYSIS.md','sources':MODEL/'DATA_SOURCES.md','decisions':MODEL/'docs/DECISIONS.md'};p=names.get(path.split('/')[-1])
    if p is None:raise ValueError()
    return self.send(p.read_bytes(),'text/plain; charset=utf-8')
   if path.startswith('/figures/'):
@@ -99,7 +96,10 @@ class Handler(BaseHTTPRequestHandler):
   except Exception as e:self.json({'error':str(e)},500)
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8766);ap.add_argument('--no-browser',action='store_true');args=ap.parse_args();server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler);url=f'http://127.0.0.1:{args.port}/';print('VelaGrid VPP · '+url,flush=True)
+ ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8766);ap.add_argument('--no-browser',action='store_true');args=ap.parse_args()
+ from snapshots import restore_published_results
+ restore_published_results()
+ server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler);url=f'http://127.0.0.1:{args.port}/';print('VelaGrid VPP · '+url,flush=True)
  if not args.no_browser:threading.Timer(.8,lambda:webbrowser.open(url)).start()
  try:server.serve_forever()
  except KeyboardInterrupt:pass
