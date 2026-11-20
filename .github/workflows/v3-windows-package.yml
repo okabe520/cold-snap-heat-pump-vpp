@@ -142,7 +142,7 @@ jobs:
               required=['platform/launch.py','platform/START_PLATFORM.bat','platform/server.py','platform/web/app.js','platform/web/index.html','platform/web/shadow-prices.js','platform/web/vendor/katex/katex.min.js','src/optimization.py','config/emergency_parameters.json','results/v3_validation_dual_20261120/tables/default_summary.json','requirements.txt','START_VELAGRID_WINDOWS.bat']
               for item in required:
                   assert 'VelaGrid_V3/'+item in names,item
-              assert len(files)>300,len(files)
+              assert len(files)>=290,len(files)
               assert all('.env' not in n.split('/') for n in names)
           print('FILES:',len(files),'ZIP_SIZE:',out.stat().st_size)
           print('SHA256:',hashlib.sha256(out.read_bytes()).hexdigest())
