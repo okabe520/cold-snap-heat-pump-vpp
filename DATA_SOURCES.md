@@ -155,11 +155,17 @@ The closed-branch topology, impedances and static nodal P/Q values are retained:
 
 | Parameter | Value | Origin |
 |---|---|---|
+| Bus set and reference bus | 33 buses; bus 1 is the reference bus | MATPOWER case, bus IDs and bus types |
+| Closed-branch connectivity | 32 branches; original radial topology retained | MATPOWER case, from/to bus IDs and branch status |
+| Normally open tie branches | 5 branches excluded from the operating feeder | MATPOWER case, branch status = 0 |
+| Line resistance and reactance | Original R/X values for all 32 closed branches, in Ω | MATPOWER case; converted to per unit using the impedance base below |
+| Static nodal active-power demand | Original values at all 33 buses; total 3,715 kW | MATPOWER case, Pd column |
+| Static nodal reactive-power demand | Original values at all 33 buses; total 2,300 kvar | MATPOWER case, Qd column |
 | Line-to-line voltage base | 12.66 kV | MATPOWER case |
 | Total three-phase power base | 10 MVA | MATPOWER case |
-| Impedance base | 16.02756 Ω | $12.66^2/10$ |
-| Slack voltage | 1.00 pu | Study setting |
-| Voltage bounds | 0.90–1.05 pu | Study setting |
+| Impedance base | 16.02756 Ω | Derived from MATPOWER bases: $Z_{base}=V_{base,LL}^{2}/S_{base,3\phi}=12.66^{2}/10$ |
+| Slack voltage | 1.00 pu | Study setting, matching the MATPOWER reference-bus voltage |
+| Voltage bounds | 0.90–1.05 pu | Study setting; original non-reference-bus bounds are 0.90–1.10 pu |
 | Capacity: 1–2, 2–3, 3–4, 4–5, 5–6 | 6,000 kVA each | Study setting |
 | Capacity: remaining 27 closed branches | 2,600 kVA each | Study setting |
 | Heat pump power factor | 0.98 lagging | Study setting |
