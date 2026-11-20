@@ -43,6 +43,10 @@ Open **Advanced Analytics → Compare** to compare the accepted main, no-cap, li
 
 Comparison safeguards explain when the cases do not share identical baselines or compensation coefficients. A difference in payment contract should never be called an optimization efficiency gain.
 
+### Shared operator time index
+
+The **Overview**, **Households** and **Network** analytics pages share a persistent 24-step (15-minute) slider. Select a timestamp to highlight the portfolio and household trajectories or inspect voltages, line loading and home participation on the same time index. When switching pages the selected time persists. The comparison page has its own paired-case slider to avoid mixing selected scenario data.
+
 ### Engineering verification
 
 Open **Advanced Analytics → Verification** after choosing a scenario. The checks combine reported solver-validation metadata with arithmetic recomputed from the selected scenario summary: target fulfillment, baseline/control/reduction identity, thermal model residuals, thermostat and air constraints, voltage/branch limits and aggregate power cap. The page includes model provenance, the archival solution method and links to sources, research decisions and the technical report. Verification of archived results is **not** a new solver run; use **Run again** for a fresh solve.
@@ -57,6 +61,7 @@ The event is an offline deterministic scenario. The nominal network is a 33-bus 
 
 - Choose `V2 · Main` in the scenario menu; compare it to `Without event power cap`. Confirm equal 215.770... kWh net reduction, and 43.9399... kW maximum no-cap above-baseline power.
 - Move the comparison slider to 17:45, confirm the no-cap schedule exceeds its baseline and capped schedule does not.
+- Move the shared operator timeline on Overview to 16:30, switch to Households and Network and confirm the selected time remains 16:30.
 - Switch to the linear or homogeneous comparison and confirm explanatory caveats appear as appropriate.
 - Inspect H001, then a feeder bus. Verify that the data matches the selected saved scenario, not a synthetic UI-only fixture.
 - Open Verification for V2 Main and for the no-cap comparison: the cap check reports **off** for no-cap rather than incorrectly applying an inactive requirement.
