@@ -1,0 +1,22 @@
+
+.quality-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #c4dfd1;background:#f0f9f4;border-radius:13px;padding:22px 27px;margin-bottom:19px}
+.quality-banner.failed{background:#fff7f1;border-color:#e9ceb4}
+.quality-banner strong{font-size:18px;color:#174f42}.quality-banner p{font-size:13px;color:#628076;margin:7px 0 0}
+.quality-badge{font-size:27px;font-weight:750;white-space:nowrap;color:#237965;display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}.quality-badge small{font-size:10px;font-weight:600;letter-spacing:.09em}
+.quality-panels{margin:17px 0}.quality-panels>.card{min-width:0}
+.quality-checks{display:flex;flex-direction:column;gap:8px}
+.quality-check{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #e2ebe5;background:#f9fbf9;border-radius:10px}
+.quality-check.failed{background:#fff8f0;border-color:#edd6c1}
+.quality-symbol{display:grid;flex:0 0 28px;place-items:center;width:28px;height:28px;border-radius:50%;background:#d9eee3;color:#197358;font-weight:750}
+.quality-check.failed .quality-symbol{background:#f5dfc4;color:#9a5b22}
+.quality-check>div{flex:1;min-width:0}.quality-check strong{font-size:13px}.quality-check p{font-size:12px;color:#70877c;margin:5px 0 0;overflow-wrap:anywhere}
+.quality-state{font-size:10px;letter-spacing:.1em;color:#287b60;font-weight:750}
+.quality-check.failed .quality-state{color:#a26325}
+.quality-row{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid #ebf1ed;padding:11px 0;font-size:12px;align-items:flex-start}
+.quality-row>span{color:#637f73;flex:1}.quality-row>strong{text-align:right;max-width:60%;overflow-wrap:anywhere;font-weight:650}
+.quality-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}.quality-links>a{font-size:12px;color:#187058;text-decoration:underline}
+.quality-limitations .grid-three{margin-bottom:13px}
+.quality-limitations .grid-three>div{padding:12px 16px;background:#f4f8f5;border-radius:9px}
+.quality-limitations strong{font-size:13px}.quality-limitations p{font-size:12px;line-height:1.6;color:#688376;margin:8px 0 0}
+.quality-disclosure{border-top:1px solid #e5ede7;padding-top:12px}
+@media(max-width:650px){.quality-banner{padding:16px}.quality-row>strong{max-width:55%}.quality-state{font-size:9px}}
