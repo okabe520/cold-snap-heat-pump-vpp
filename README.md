@@ -1,198 +1,181 @@
-# Residential Heat Pump VPP Optimization During a New England Cold Snap
+# VelaGrid VPP Studio — V3
 
-**Version 2 — centralized, deterministic, six-hour open-loop optimization.** This repository coordinates 180 residential heat pumps to meet a fixed cumulative demand-response requirement while accounting for household comfort, compensation and a modeled distribution network.
+VelaGrid VPP Studio is an interactive residential virtual power plant platform for personalized cold-snap demand response. It combines automated retrieval of enrolled home profiles, household comfort preferences, emergency-event compensation, centralized optimization of 180 heat pumps, a 33-bus distribution network, customer savings forecasts and advanced research analytics.
 
-The active implementation is Version 2. The former rolling MPC prototype is available in [Git history](https://github.com/okabe520/cold-snap-heat-pump-vpp/tree/midterm-final), rather than as a competing execution path. The repository's existing visibility is unchanged.
+The platform provides a personalized customer workflow and an emergency compensation schedule through a shared deterministic optimization engine. The study uses a fixed historical New England event; its numerical assumptions and input processing are documented in [Data Sources](DATA_SOURCES.md).
 
-## Interactive platform
+## Platform preview and launch
 
-The local [VelaGrid VPP Studio](platform/README.md) adds a personalized household reward preview using the same 180-home optimization engine. The winter schedule and three customer comfort inputs extend the solver's configuration. Accepted V2 results and the portfolio, household, network, economic–comfort and model-input views remain available under Advanced Analytics. The customer-platform extension was reviewed locally and approved for GitHub publication on November 18, 2026.
+![VelaGrid V3 personalized customer results](platform/screenshots/customer-review/results.jpg)
 
-After installing the pinned dependencies, run from the repository root:
+[Customer homepage](platform/screenshots/customer-review/home.jpg) · [Advanced Analytics preview](platform/screenshots/customer-review/advanced.jpg) · [Platform guide](platform/README.md)
+
+With the dependencies installed, launch from the repository root:
 
 ```text
 python -B platform/launch.py
 ```
 
-On Windows, double-click [platform/START_PLATFORM.bat](platform/START_PLATFORM.bat). Open `http://127.0.0.1:8768/`. The platform uses the existing root model and data; new solves write to ignored `platform/work/runs/`. The launcher uses the project-local environment when present. See the [local review results](reports/customer_review.md) for compensation, baseline and feasibility checks.
+On Windows, [START_PLATFORM.bat](platform/START_PLATFORM.bat) uses the project-local environment when available. Open **http://127.0.0.1:8768/**. New optimization inputs, logs and results are saved under the ignored platform/work/ directory.
 
-![VelaGrid VPP Studio](platform/screenshots/overview.jpg)
+## Personalized customer experience
 
-## Motivation and scope
+1. **Auto-Detect My Home** retrieves an existing enrolled profile. The current implementation uses the fixed H001 record.
+2. **Set My Comfort** accepts preferred, minimum and maximum indoor temperatures, with Fahrenheit as the initial display unit.
+3. **Optimize My Savings** recomputes the baseline and solves the complete 180-household problem.
+4. **See My Rewards** shows DR compensation, electricity bill savings, heating power, thermostat commands and indoor-temperature trajectories.
 
-Extreme cold can concentrate electric heating demand in New England. A virtual power plant can coordinate thermostat commands across households, using their thermal flexibility to provide a specified reduction while keeping temperatures and network operation within modeled limits.
+Personalization replaces one existing household's temperature preference and indoor comfort bounds. The population remains **180**. Its physical R/C parameters, heat-pump performance and network node stay fixed; the other 179 homes retain their preferences and physical inputs.
 
-This is a reproducible course research model, not an operational ISO-NE product or a calibrated representation of a Massachusetts feeder. Historical regional load and Boston weather inform the scenario; the network is a standard test feeder, and the residential parameters and compensation contract include explicit research assumptions.
+The preferred temperature updates the selected home's initial thermal states, controller feedforward and normal-operation baseline. The portfolio baseline and task are recalculated:
 
-## Optimization architecture
+$$
+E_{\mathrm{base,new}}=E_{\mathrm{base,old}}-E_{j,\mathrm{base,old}}+E_{j,\mathrm{base,new}},
+\qquad E_{\mathrm{required,new}}=0.05E_{\mathrm{base,new}}.
+$$
 
-```mermaid
-flowchart LR
-    V[Central VPP optimization] --> S[Household thermostat setpoints]
-    S --> P[Local heat pump controller: electrical input]
-    W[Fixed outdoor-temperature series] --> P
-    P --> Q[Thermal output: COP times electrical input]
-    Q --> B[Household 2R2C air and thermal-mass dynamics]
-    B --> C[Comfort and terminal constraints]
-    P --> N[Nodal active and reactive loads]
-    N --> F[33-bus LinDistFlow: voltages and branch capacities]
-```
+All 180 homes are jointly optimized again. The cap and terminal references use the updated baseline. Customer indoor bounds are distinct from the physical thermostat command limits.
 
-The heat pump model converts thermostat commands and sensed/free-drift temperatures into electrical input, then converts electricity to heat using manufacturer-derived performance curves. The building model describes how that heat, outdoor conditions and internal/solar gains change air and thermal-mass temperatures. Electrical power is constrained by this thermostat response; it is not an unconstrained direct dispatch command.
+## Optimization model
 
-All 24 commands are planned once from fixed inputs. There are no rolling updates, forecast-error corrections or MPC execution loops.
+The event is **January 25, 2026, 12:00–18:00 EST**, with **24 fifteen-minute intervals**. The shared Python engine uses CVXPY and CLARABEL to solve a convex quadratic objective with affine thermal/control equations and second-order-cone feeder capacity constraints.
 
-## Objective and constraints
+For signed net event reduction and positive compensated reduction,
 
-For each household, event net reduction is
+$$
+e_i=\Delta t\sum_{t=0}^{23}(P^b_{i,t}-P_{i,t}),\qquad r_i=\max(e_i,0),
+$$
 
-$$E_{\mathrm{red},i}=\Delta t\sum_{t=0}^{23}(P^{\mathrm{base}}_{i,t}-P^{\mathrm{HP}}_{i,t}),\qquad r_i=\max(E_{\mathrm{red},i},0).$$
+the allocation objective is
 
-The VPP minimizes
-
-$$J=\sum_i\left(c_0r_i+\frac{\beta}{2}r_i^2\right)+\gamma_C\Delta t\sum_i\sum_{t=1}^{24}(T_{a,i,t}-T^{\mathrm{base}}_{a,i,t})^2.$$
-
-The first term is actual modeled compensation. The second is a monetary-equivalent discomfort penalty, **not a cash payment**. Positive-net-reduction epigraph variables preserve convexity.
+$$
+\min J=\sum_i\left(c_0r_i+\frac{\beta}{2}r_i^2\right)
++\gamma\Delta t\sum_i\sum_{k=1}^{24}(T_{a,i,k}-T^b_{a,i,k})^2.
+$$
 
 The model enforces:
 
-- Household-specific exact-ZOH 2R2C dynamics, thermostat response, and electrical-to-thermal conversion.
-- Heat pump input between zero and the preserved temperature-dependent maximum.
-- Thermostat commands and indoor air temperatures within **64.4–72.5°F** (18–22.5°C).
-- Terminal air temperature within **±1°F** (±5/9°C) of the household's corresponding baseline. Thermal-mass temperature has no terminal recovery constraint.
-- Total net reduction of at least **5% of baseline HVAC energy**.
-- At every interval, **aggregate controlled HVAC power ≤ aggregate baseline HVAC power**. Individual households may temporarily exceed their own baselines.
-- Nodal P/Q balance, lossless LinDistFlow, **0.90–1.05 pu** voltage bounds, and the original apparent-power branch limits.
+- Individual 2R2C air/mass dynamics with exact zero-order-hold discretization.
+- Thermostat-mediated electrical input and temperature-dependent heat-pump conversion/capacity.
+- Household-specific indoor limits and separate 18–22.5°C thermostat command bounds.
+- At least 5% cumulative portfolio HVAC energy reduction.
+- Aggregate HVAC power no greater than its updated baseline in every interval.
+- Terminal air temperature within ±5/9°C (±1°F) of each home's updated baseline.
+- Baran–Wu 33-bus LinDistFlow, 0.90–1.05 pu voltage limits and 6.0/2.6 MVA branch capacities.
 
-The objective is convex quadratic, building/controller equations and the aggregate cap are linear, and branch capacities are second-order-cone constraints. Implementation: [optimization.py](src/optimization.py), [heat_pump_model.py](src/heat_pump_model.py), [building_model.py](src/building_model.py), and [feeder_model.py](src/feeder_model.py).
+All commands are planned once for the six-hour event. The feeder uses a benchmark topology, while the scenario's regional load shape and Boston weather come from the documented inputs.
 
-## Numerical scenario
+## V3 compensation and accepted results
 
-| Item | Accepted Version 2 configuration |
+Actual household DR compensation is
+
+$$
+C_i(r_i)=F+c_0r_i+\frac{\beta}{2}r_i^2.
+$$
+
+| Parameter | V3 value |
+|---|---:|
+| Fixed participation reward F | USD 1/household/event |
+| Initial marginal rate c0 | USD 1.50/kWh |
+| Curvature beta | USD 1.25/kWh² |
+| Comfort weight gamma | 1.348086998 USD/(°C²·h) |
+| Residential retail electricity price | USD 0.305/kWh |
+
+The [exact emergency configuration](config/emergency_parameters.json) and [parameter provenance](DATA_SOURCES.md#9-winter-emergency-compensation) retain the full precision and selection basis.
+
+At a representative 1.2 kWh reduction, total DR compensation is **USD 3.70**, plus **USD 0.366** of bill savings. Bill savings use signed net reduction: total customer benefit is DR compensation plus 0.305 times e_i.
+
+For the already enrolled 180 homes, the total fixed reward is constant. It is an actual payment, while the allocation objective includes only **variable compensation plus weighted discomfort**. The discomfort penalty is a monetary-equivalent objective term; retail bill savings are calculated afterward.
+
+| Accepted V3 main result | Value |
+|---|---:|
+| Baseline HVAC energy | 4,315.407575 kWh |
+| Required / achieved reduction | 215.770379 kWh / 5% |
+| Variable compensation | USD 487.00 |
+| Fixed participation payments | USD 180.00 |
+| Total household DR compensation | USD 667.00 |
+| Average household DR compensation | USD 3.71 |
+| Weighted comfort penalty | USD 276.27 |
+| Allocation objective, excluding fixed rewards | USD 763.27 |
+| Minimum voltage / maximum branch loading | 0.916307 pu / 72.5158% |
+
+These figures come from the [accepted numerical record](reports/customer_review_results.json) and [customer-platform validation](reports/customer_review.md).
+
+## Lagrangian dual and sensitivity analysis
+
+The [completed V3 technical analysis](reports/V3_DUAL_SENSITIVITY_ANALYSIS.md) derives the Lagrangian and KKT conditions, retains conic branch duals, validates three personalized cases and checks shadow prices through finite-difference perturbations.
+
+| Default V3 constraint | Shadow value |
+|---|---:|
+| Cumulative DR requirement | 7.00605149 USD/kWh |
+| Aggregate cap, 17:30–17:45 EST | 0.06906484 USD/kW |
+| Aggregate cap, 17:45–18:00 EST | 1.03988293 USD/kW |
+| Terminal air lower bounds | 2.71036–3.73595 USD/°C |
+| Voltage and branch-capacity constraints | Approximately zero |
+
+Increasing the required reduction raises the optimized objective locally by the DR multiplier. Relaxing an interval cap or terminal lower requirement reduces it at the corresponding multiplier, with the stated units and sign conventions. These are internal optimization sensitivities, not market-clearing electricity prices.
+
+The DR central finite difference is **7.00605148 USD/kWh**. Cap and terminal one-sided finite-difference errors are about **0.397%** and **0.099%**, respectively. Default, lower-preference and narrower-comfort cases all passed physical, comfort, task, cap, terminal and feeder checks. Numerical tables accompany the report.
+
+## Advanced Analytics
+
+The customer workflow and research views use the same engine:
+
+| View | Contents |
 |---|---|
-| Event | January 25, 2026, 12:00–18:00 EST (17:00–23:00 UTC) |
-| Resolution | 24 intervals × 15 minutes |
-| Portfolio | 180 households: A/B/C = 90/54/36; fixed household-to-bus mapping |
-| Network | Baran–Wu/MATPOWER 33-bus radial test feeder; 32 closed branches |
-| Electrical bases | 12.66 kV line-to-line; 10 MVA total three-phase |
-| Branch capacities | Original five designated main branches: 6.0 MVA; remaining 27: 2.6 MVA; synthetic assumptions |
-| Initial states | Each household's air and mass temperatures equal its own normal setpoint; identical baseline/control initialization |
-| Uncertainty | Fixed retrospective inputs; no forecast uncertainty |
-| Requirement | Fixed 5% of the newly computed heterogeneous six-hour baseline |
+| Overview | Portfolio power, energy reduction, compensation, comfort and network metrics |
+| Households | Individual inputs, allocations, heating schedules and temperature trajectories |
+| Network | 33-bus topology, voltage, branch flows and interval navigation |
+| Trade-offs | Economic–comfort grid, focused scenario comparisons and selected-result compensation curves |
+| Model | Equations, parameters, operating bounds, weather and equipment inputs |
 
-### Three improvements over Version 1
+Fahrenheit/Celsius switching, result export and re-optimization are available. Each scenario displays its stored coefficients; live customer runs use the current emergency schedule.
 
-1. **Increasing marginal compensation.** Uniform linear compensation became effectively constant when the reduction task bound and all household net reductions were positive. Version 2 uses marginal payment $c_0+\beta r_i$ and total payment $c_0r_i+\beta r_i^2/2$, making expenditure depend on allocation across households.
-2. **Household heterogeneity.** Only normal thermostat preference, external thermal resistance and internal thermal-mass capacitance vary within each archetype. Normal temperature follows a truncated normal with center **68°F**, standard-deviation parameter **0.9°F**, and bounds **66.2–69.8°F**; internally this is $TN(20,0.5^2;19,21)$ in °C. External resistance is the archetype value times $1+U(-0.15,0.15)$; thermal-mass capacitance uses $1+U(-0.20,0.20)$. Seed **20261114** is fixed, and the accepted [180-house realization](data/processed/heterogeneous/houses_180.csv) and baseline trajectories are preserved. All other type-specific physical parameters remain unchanged.
-3. **Aggregate power cap.** The per-interval cap prevents event-period portfolio demand above baseline while preserving the cumulative task and bilateral terminal air-temperature condition. It does not establish that rebound is absent after 18:00.
+## Installation and reproduction
 
-These distributions are transparent research assumptions informed by available sources, not fitted New England population statistics. The quadratic household compensation is a research contract, not a claim about an implemented utility tariff. See [DATA_SOURCES.md](DATA_SOURCES.md).
+Use a writable checkout on a data drive. The V3 validation environment used Python 3.12.14, CVXPY 1.5.3 and CLARABEL 0.9.0; dependencies are pinned in [requirements.txt](requirements.txt). A Windows PowerShell setup keeps the environment and installation cache in the checkout:
 
-Exact calibration is stored in [economic_parameters.json](config/economic_parameters.json):
-
-| Parameter | Accepted value |
-|---|---:|
-| Base marginal compensation, $c_0$ | 0.50 USD/kWh |
-| Reference household reduction | 1.1987243264677636 kWh |
-| Marginal compensation at that reference | 1.00 USD/kWh |
-| Compensation curvature, $\beta$ | 0.41711008024116053 USD/kWh² |
-| Comfort weight, $\gamma_C$ | 0.4495216224254114 USD/(°C²·h) |
-| Equivalent Fahrenheit comfort weight, $\gamma_F$ | approximately 0.138741241489 USD/(°F²·h) |
-
-The reference reduction is the mean per-household share of the 5% task. It is a calibration anchor, not a requirement that every household provide the same amount.
-
-## Main results
-
-Accepted [main summary](results/tables/main_5pct/summary.json), from the full 180-household network-constrained CLARABEL solve:
-
-| Metric | Version 2 |
-|---|---:|
-| Baseline HVAC energy | 4,315.41 kWh |
-| Controlled HVAC energy | 4,099.64 kWh |
-| Net reduction | 215.77 kWh |
-| Reduction percentage | 5.00% |
-| Actual compensation | $162.39 |
-| Comfort metric | 663.989 °F²·h (204.935 °C²·h) |
-| Weighted comfort penalty, monetary equivalent | $92.12 |
-| Total objective | $254.51 |
-| Minimum bus voltage | 0.916307 pu |
-| Maximum branch loading | 72.52% |
-| Aggregate power rebound above baseline within event | 0 kW, within numerical tolerance |
-| Solver status | Optimal |
-
-Temperature presentation is converted consistently: $T_F=1.8T_C+32$, $\Delta T_F=1.8\Delta T_C$, $J_{\mathrm{comfort},F}=3.24J_{\mathrm{comfort},C}$, and $\gamma_F=\gamma_C/3.24$. Thus the weighted penalty is unchanged. The solver, CSV/NPZ results and original technical plots retain their explicitly labeled Celsius/SI units.
-
-![Aggregate HVAC power with and without the cap](results/figures/01_aggregate_power.png)
-
-### Findings and their limits
-
-- The portfolio met the fixed task. Heterogeneity produced differentiated household allocations and controls; it does not by itself prove that heterogeneity lowers cost.
-- Nonlinear compensation created an allocation-dependent economic–comfort trade-off. At fixed default β, raising γ from 0.5× to 2× changed the controls, but improved the unweighted comfort metric by only about **0.50%**. This is a modest effect.
-- The cap removed approximately **43.94 kW** of event-period above-baseline rebound present in the otherwise identical no-cap comparison. Mean air-temperature recovery began at 17:30 rather than 17:45 EST under the report's stated recovery definition.
-- Modeled voltages and branch loadings remained safe. **Network constraints were inactive in these scenarios**; they were not tightened to manufacture congestion.
-- Terminal air temperatures remained within the allowed baseline-relative band; thermal-mass deficits and post-event recovery remain limitations. Results are six-hour event reductions, not a demonstrated full-day energy saving.
-
-![Economic–comfort sensitivity](results/figures/06_economic_comfort_tradeoff.png)
-
-The completed experiment set contains **12 unique scenarios**: the 3×3 β/γ grid including the main scenario, plus linear-compensation, homogeneous-household and no-cap comparisons. All returned `optimal` and passed saved-trajectory physical checks. The homogeneous comparison uses its own baseline and 5% task; direct cash comparisons across different β values also change the payment contract. [Focused comparisons](results/tables/focused_comparisons.csv) include a common-contract revaluation to separate this effect from allocation changes.
-
-For non-main scenarios, the existing implementation first solves a network relaxation and checks every original voltage and branch limit. A feasible relaxation optimum is also optimal for the full problem within numerical tolerance; otherwise the code falls back to the full network SOCP. Every scenario still explicitly represents all 180 households. The main scenario was solved directly with all network constraints.
-
-## Reproduction
-
-Use **Python 3.11** and the pinned [requirements](requirements.txt). The accepted project ran with CVXPY 1.5.3 and CLARABEL 0.9.0. Work from a writable checkout, preferably on a data drive such as F:. No keys, private services or downloads are needed after dependency installation.
-
-```text
-python -m venv .venv
-# Activate .venv using the normal command for your operating system.
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-python -m pip install --cache-dir ./work/pip-cache -r requirements.txt
+```powershell
+New-Item -ItemType Directory -Force work\tmp, work\pip-cache | Out-Null
+$env:TEMP = (Resolve-Path work\tmp).Path
+$env:TMP = $env:TEMP
+python -m venv work\venv
+.\work\venv\Scripts\python.exe -m pip install --cache-dir work\pip-cache -r requirements.txt
+.\work\venv\Scripts\python.exe -B platform\launch.py
 ```
 
-Re-solve the main scenario, including the full 180-household network model:
+Use the customer workflow for a personalized solve. To reproduce the emergency main case and its linear-payment and doubled-comfort-weight comparisons:
 
-```text
-python -B run.py --mode main --force
+```powershell
+.\work\venv\Scripts\python.exe -B scripts\run_emergency_checks.py
 ```
 
-Reproduce the economic grid and the three focused comparisons, and regenerate the report and figures:
+These runs write isolated outputs under platform/work/. The [validation report](reports/customer_review.md) records the accepted results. Run the focused customer-input checks with:
 
-```text
-python -B run.py --mode all --force
+```powershell
+.\work\venv\Scripts\python.exe -B tests\test_customer_inputs.py
 ```
 
-Regenerate the eight figures and the full technical report **from the accepted results, without optimization**, or verify saved trajectories:
+The [analysis script](scripts/v3_dual_analysis.py) uses the shared solver's constraint references and zero-default perturbation parameters. Recompute the three personalized cases, KKT checks and four finite-difference experiments with:
 
-```text
-python -B run.py --mode report
-python -B verify.py
+```powershell
+.\work\venv\Scripts\python.exe -X utf8 -B scripts\v3_dual_analysis.py --case all
 ```
 
-Without `--force`, `main`/`all` reuse existing scenario summaries. Use `--force` when an actual new solve is intended. The accepted main solve took about 225 seconds on the original machine; this is not a hardware-independent runtime claim. No optimization campaign was rerun for this repository publication.
+To rebuild the [dual report](reports/V3_DUAL_SENSITIVITY_ANALYSIS.md) from the supplied results without optimization:
 
-`run.py` directs its temporary files and Matplotlib cache to `work/` inside the checkout. That directory and `.venv/` are ignored. The frozen household CSV is reused on later runs; no scenario resamples households. If recreating inputs in a fresh directory, the fixed seed generates the same realization. Technical outputs use time indices 0–23 for intervals and 0–24 for states.
-
-## Repository map
-
-```text
-run.py, verify.py          Entry point and saved-result physical checks
-platform/                 VelaGrid UI, result adapters and isolated solver jobs
-src/                      Input preparation, baseline, physical models,
-                          convex optimization, result export and plotting
-config/                   Accepted physical/scenario and economic settings
-data/original/            Compact original weather/solar/feeder/performance
-                          and ISO-NE PDF source snapshots
-data/v1_reference/        Fixed V1 inputs and concise decision evidence
-data/processed/           Heterogeneous and homogeneous inputs, per-house
-                          matrices, HP coefficients, baselines and backgrounds
-results/tables/           All 12 solved cases, controls, states, network outputs,
-                          sensitivity tables and concise validation results
-results/figures/          Eight accepted presentation figures
-reports/                  Complete accepted Version 2 technical report
-docs/DECISIONS.md         Curated research decisions and evidence boundaries
-DATA_SOURCES.md           Source distinctions and parameter assumptions
+```powershell
+.\work\venv\Scripts\python.exe -X utf8 -B scripts\build_v3_dual_report.py
 ```
 
-The [complete technical report](reports/optimization_results_v2.md) is preserved in Chinese; this English README and the [decision log](docs/DECISIONS.md) provide the primary project overview. Each scenario includes 4,320 household-control rows, 4,500 state rows, 792 node-voltage rows and 768 branch-flow rows, plus arrays and summary tables.
+## Repository navigation and sources
 
-The project does not model forecast error, three-phase imbalance, equipment defrost/backup heat, occupant opt-out, or event-aftercare. Baseline initialization, RC distributions, equivalent equipment scaling and branch ratings are research choices. ISO-NE load shape was digitized approximately from official figures; Boston weather is interpolated from observations; NASA solar is a gridded product. None makes the test feeder a measured New England distribution system. See [sources and assumptions](DATA_SOURCES.md) and [research decisions](docs/DECISIONS.md) before interpreting results operationally.
+| Location | Purpose |
+|---|---|
+| [platform/](platform/README.md) | Customer interface, Advanced Analytics, API and isolated run worker |
+| [src/](src) | Shared building, heat-pump, feeder, optimization and reporting code |
+| [Emergency configuration](config/emergency_parameters.json) | Active V3 compensation and retail assumptions |
+| [V3 customer review](reports/customer_review.md) | Accepted economic and personalized-run checks |
+| [V3 dual analysis](reports/V3_DUAL_SENSITIVITY_ANALYSIS.md) | Lagrangian, KKT, dual values and sensitivity checks |
+| [Dual-analysis results](results/v3_validation_dual_20261120) | Solved-state snapshots, full duals, baselines and numerical tables |
+| [Data Sources](DATA_SOURCES.md) | Adopted inputs, transformations and parameter selection |

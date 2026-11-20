@@ -1,0 +1,61 @@
+{
+  "DR_shadow_USD_per_kWh": 7.0060514940576235,
+  "DR_central_difference_USD_per_kWh": 7.006051478190898,
+  "DR_central_relative_error": 2.264717255437765e-09,
+  "cap_interval": 23,
+  "terminal_house_id": "H026",
+  "finite_difference_tests": [
+    {
+      "test": "dr_plus",
+      "target": "portfolio required reduction",
+      "step": 0.1,
+      "units": "USD/kWh",
+      "base_objective_USD": 763.2668621851126,
+      "perturbed_objective_USD": 763.9680420769922,
+      "objective_change_USD": 0.701179891879633,
+      "dual_predicted_derivative": 7.0060514940576235,
+      "finite_difference_derivative": 7.01179891879633,
+      "relative_error": 0.00082035148379678,
+      "validation_pass": true
+    },
+    {
+      "test": "dr_minus",
+      "target": "portfolio required reduction",
+      "step": -0.1,
+      "units": "USD/kWh",
+      "base_objective_USD": 763.2668621851126,
+      "perturbed_objective_USD": 762.566831781354,
+      "objective_change_USD": -0.7000304037585465,
+      "dual_predicted_derivative": 7.0060514940576235,
+      "finite_difference_derivative": 7.000304037585465,
+      "relative_error": 0.0008203560132312909,
+      "validation_pass": true
+    },
+    {
+      "test": "cap_relax",
+      "target": "interval 23",
+      "step": 0.1,
+      "units": "USD/kW",
+      "base_objective_USD": 763.2668621851126,
+      "perturbed_objective_USD": 763.163286477502,
+      "objective_change_USD": -0.10357570761061652,
+      "dual_predicted_derivative": -1.0398829275533343,
+      "finite_difference_derivative": -1.0357570761061652,
+      "relative_error": 0.003967611485724232,
+      "validation_pass": true
+    },
+    {
+      "test": "terminal_relax",
+      "target": "H026",
+      "step": 0.005,
+      "units": "USD/degC",
+      "base_objective_USD": 763.2668621851126,
+      "perturbed_objective_USD": 763.2511403487578,
+      "objective_change_USD": -0.015721836354828156,
+      "dual_predicted_derivative": -3.1474887656376023,
+      "finite_difference_derivative": -3.144367270965631,
+      "relative_error": 0.0009917413228125553,
+      "validation_pass": true
+    }
+  ]
+}

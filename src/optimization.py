@@ -10,25 +10,37 @@ class VPPProblem:
   self.dp=cp.Variable((n,T));self.ds=cp.Variable((n,T));self.da=cp.Variable((n,T+1));self.dm=cp.Variable((n,T+1));self.r=cp.Variable(n,nonneg=True)
   self.beta=cp.Parameter(nonneg=True);self.gamma=cp.Parameter(nonneg=True)
   self.c0=float(d.cfg.get('c0',.5));self.fixed=float(d.cfg.get('fixed_reward_USD',0))
-  self.air_min=d.houses.get('comfort_min_C',np.full(n,d.cfg.get('T_a_min_C',18))).to_numpy()[:,None] if 'comfort_min_C' in d.houses else np.full((n,1),d.cfg.get('T_a_min_C',18))
-  self.air_max=d.houses.get('comfort_max_C',np.full(n,d.cfg.get('T_a_max_C',22.5))).to_numpy()[:,None] if 'comfort_max_C' in d.houses else np.full((n,1),d.cfg.get('T_a_max_C',22.5))
+  self.air_min=d.houses.comfort_min_C.to_numpy()[:,None] if 'comfort_min_C' in d.houses else np.full((n,1),d.cfg.get('T_a_min_C',18))
+  self.air_max=d.houses.comfort_max_C.to_numpy()[:,None] if 'comfort_max_C' in d.houses else np.full((n,1),d.cfg.get('T_a_max_C',22.5))
   p=b['p']+self.dp;ta=b['ta']+self.da;sp=d.houses.T_normal_C.to_numpy()[:,None]+self.ds
   free=cp.multiply(Ad[:,0,0,None],self.da[:,:T])+cp.multiply(Ad[:,0,1,None],self.dm[:,:T]);sensed=.5*(self.da[:,:T]+free);q=cp.multiply(hp['COP'],self.dp)
-  red=-.25*cp.sum(self.dp,axis=1);self.dr=cp.sum(red)>=.05*b['E_base_kWh']
-  cons=[self.da[:,0]==0,self.dm[:,0]==0,self.da[:,1:]==free+cp.multiply(Bd[:,0,None],q),self.dm[:,1:]==cp.multiply(Ad[:,1,0,None],self.da[:,:T])+cp.multiply(Ad[:,1,1,None],self.dm[:,:T])+cp.multiply(Bd[:,1,None],q),self.dp==cp.multiply(hp['k_eff_kW_per_K'],self.ds-sensed),p>=0,p<=hp['P_max_kW'],sp>=d.cfg.get('T_set_min_C',18),sp<=d.cfg.get('T_set_max_C',22.5),ta[:,1:]>=self.air_min,ta[:,1:]<=self.air_max,self.da[:,-1]>=-5/9,self.da[:,-1]<=5/9,self.r>=red,self.dr]
-  if cap:cons.append(cp.sum(self.dp,axis=0)<=0)
+  red=-.25*cp.sum(self.dp,axis=1)
+  # Zero-default RHS perturbations are used only by local sensitivity analysis.
+  self.required_reduction=cp.Parameter(nonneg=True,value=.05*b['E_base_kWh'])
+  self.cap_relaxation=cp.Parameter(T,value=np.zeros(T))
+  self.terminal_lower_relaxation=cp.Parameter(n,nonneg=True,value=np.zeros(n))
+  self.dr=cp.sum(red)>=self.required_reduction
+  cons=[self.da[:,0]==0,self.dm[:,0]==0,self.da[:,1:]==free+cp.multiply(Bd[:,0,None],q),self.dm[:,1:]==cp.multiply(Ad[:,1,0,None],self.da[:,:T])+cp.multiply(Ad[:,1,1,None],self.dm[:,:T])+cp.multiply(Bd[:,1,None],q),self.dp==cp.multiply(hp['k_eff_kW_per_K'],self.ds-sensed),p>=0,p<=hp['P_max_kW'],sp>=d.cfg.get('T_set_min_C',18),sp<=d.cfg.get('T_set_max_C',22.5),ta[:,1:]>=self.air_min,ta[:,1:]<=self.air_max,self.da[:,-1]>=-5/9-self.terminal_lower_relaxation,self.da[:,-1]<=5/9,self.r>=red,self.dr]
+  self.constraint_refs=dict(zip(['initial_air','initial_mass','air_dynamics','mass_dynamics','controller','power_lower','power_upper','setpoint_lower','setpoint_upper','air_lower','air_upper','terminal_lower','terminal_upper','reduction_epigraph','dr'],cons))
+  self.expression_refs={'power':p,'air':ta,'setpoint':sp,'net_reduction':red}
+  if cap:
+   self.constraint_refs['aggregate_cap']=cp.sum(self.dp,axis=0)<=self.cap_relaxation
+   cons.append(self.constraint_refs['aggregate_cap'])
   if network:
    down,path=matrices(d);nodep=b['bgP']+d.H@p;nodeq=b['bgQ']+np.tan(np.arccos(.98))*d.H@p
    fp=down@nodep/10000;fq=down@nodeq/10000;v=1-2*path@(cp.multiply(d.branches.R_pu.to_numpy()[:,None],fp)+cp.multiply(d.branches.X_pu.to_numpy()[:,None],fq))
    flat=cp.vstack([cp.reshape(fp,(1,32*T),order='C'),cp.reshape(fq,(1,32*T),order='C')]);capacity=np.repeat(d.branches.assigned_Smax_kVA.to_numpy()/10000,T)
-   cons.extend([v>=.9**2,v<=1.05**2,cp.norm(flat,2,axis=0)<=capacity])
+   # Explicit SOC is the same apparent-power circle, exposing its full cone dual.
+   self.constraint_refs.update(voltage_lower=v>=.9**2,voltage_upper=v<=1.05**2,branch_capacity=cp.SOC(capacity,flat,axis=0))
+   self.expression_refs.update(voltage_squared=v,branch_flow_pu=flat,branch_capacity_pu=capacity)
+   cons.extend([self.constraint_refs[k] for k in ['voltage_lower','voltage_upper','branch_capacity']])
   self.problem=cp.Problem(cp.Minimize(self.c0*cp.sum(self.r)+.5*self.beta*cp.sum_squares(self.r)+self.gamma*.25*cp.sum_squares(self.da[:,1:])),cons)
   assert self.problem.is_dcp()
 
  def solve(self,beta,gamma):
   self.beta.value=beta;self.gamma.value=gamma;start=time.perf_counter()
   self.problem.solve(solver='CLARABEL',tol_gap_abs=1e-8,tol_gap_rel=1e-8,tol_feas=1e-8,max_iter=200,verbose=False,warm_start=True)
-  info=dict(solver_status=self.problem.status,solver_name='CLARABEL',wall_time_s=time.perf_counter()-start,solver_time_s=self.problem.solver_stats.solve_time,iterations=self.problem.solver_stats.num_iters,beta=beta,gamma=gamma,c0=self.c0,fixed_reward_USD=self.fixed,rho=.05,physical_households=180,optimization_variables_households=180,aggregate_cap=self.cap,network_in_solver=self.network,homogeneous=self.d.homogeneous,required_kWh=.05*self.b['E_base_kWh'])
+  info=dict(solver_status=self.problem.status,solver_name='CLARABEL',wall_time_s=time.perf_counter()-start,solver_time_s=self.problem.solver_stats.solve_time,iterations=self.problem.solver_stats.num_iters,beta=beta,gamma=gamma,c0=self.c0,fixed_reward_USD=self.fixed,rho=.05,physical_households=180,optimization_variables_households=180,aggregate_cap=self.cap,network_in_solver=self.network,homogeneous=self.d.homogeneous,required_kWh=float(self.required_reduction.value))
   if self.problem.status not in ['optimal','optimal_inaccurate']:return info,None
   b=self.b;p=b['p']+self.dp.value;ta=b['ta']+self.da.value;tm=b['tm']+self.dm.value;sp=self.d.houses.T_normal_C.to_numpy()[:,None]+self.ds.value
   red=.25*(b['p']-p).sum(axis=1);rp=np.maximum(red,0);comfort=float(.25*np.sum((ta[:,1:]-b['ta'][:,1:])**2));lin=float(self.c0*rp.sum());quad=float(.5*beta*np.sum(rp**2));net=evaluate(self.d,p,b['bgP'],b['bgQ']);delta=p.sum(axis=0)-b['p'].sum(axis=0)

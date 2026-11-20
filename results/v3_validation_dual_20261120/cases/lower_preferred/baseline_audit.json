@@ -1,0 +1,10 @@
+{
+  "portfolio_identity_error_kWh": 0.0,
+  "other_179_power_max_change_kW": 0.0,
+  "households": 180,
+  "physical_parameters_unchanged": true,
+  "background_P_identity_max_kW": 5.684341886080802e-14,
+  "background_Q_identity_max_kvar": 2.842170943040401e-14,
+  "updated_initial_air_mass_error_C": 0.0,
+  "baseline_change_outside_selected_bus_kW": 0.0
+}

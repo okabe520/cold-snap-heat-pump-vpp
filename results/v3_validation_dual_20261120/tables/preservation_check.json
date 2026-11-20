@@ -1,0 +1,6 @@
+{
+  "changed_in_instrumentation_manifest": [
+    "src/optimization.py"
+  ],
+  "frontend_and_accepted_inputs_results_unchanged": true
+}
