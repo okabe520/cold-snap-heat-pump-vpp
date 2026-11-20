@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-US">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16675e"><title>VelaGrid · VPP Studio</title><link rel="icon" href="/web/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/web/style.css"><link rel="stylesheet" href="/web/customer.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#16675e"><title>VelaGrid · VPP Studio</title><link rel="icon" href="/web/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/web/style.css"><link rel="stylesheet" href="/web/customer.css"><link rel="stylesheet" href="/web/compare.css"><link rel="stylesheet" href="/web/quality.css"><link rel="stylesheet" href="/web/timeline.css"></head>
 <body class="customer-view">
 <aside class="sidebar" id="sidebar">
  <a class="brand" href="#customer"><img src="/web/mark.svg" alt=""><span>VELA<span class="brand-light">GRID</span><small>VPP STUDIO</small></span></a>
@@ -9,10 +9,11 @@
 </aside>
 <div class="workspace">
  <header class="topbar"><button id="menuButton" class="icon-btn menu" aria-label="Open navigation">☰</button><div class="breadcrumb">VelaGrid <span>/</span> <strong id="breadcrumb">Overview</strong></div><div class="top-actions"><button class="unit-switch" id="unitButton" aria-label="Switch temperature units">°F</button><select id="scenarioSelect" aria-label="Scenario"></select><button id="exportButton" class="button secondary"><span id="exportIcon"></span>Export</button><button id="runButton" class="button primary"><span id="runIcon"></span>Run again</button></div></header>
+ <div id="globalTimeline" class="global-timeline" hidden></div>
  <div id="jobPanel" class="job-panel" hidden><div class="spinner"></div><div><strong id="jobPhase">Preparing inputs</strong><span id="jobElapsed">0:00</span></div><span class="job-status">Optimization running</span></div>
  <main id="main"><div class="initial-loading"><span class="spinner"></span>Loading</div></main>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="/web/customer.js"></script>
-<script src="/web/app.js"></script>
+<script src="/web/compare.js"></script><script src="/web/quality.js"></script><script src="/web/app.js"></script>
 </body></html>

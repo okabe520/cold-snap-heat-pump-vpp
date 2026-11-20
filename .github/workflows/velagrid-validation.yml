@@ -1,0 +1,83 @@
+name: VelaGrid engineering validation
+
+on:
+  pull_request:
+    paths:
+      - 'platform/**'
+      - 'src/**'
+      - 'config/**'
+      - 'data/**'
+      - 'results/**'
+      - 'tests/**'
+      - 'verify.py'
+      - 'requirements.txt'
+      - '.github/workflows/velagrid-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    name: Frontend syntax and data-contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Parse frontend scripts
+        run: |
+          node --check platform/web/app.js
+          node --check platform/web/customer.js
+          node --check platform/web/compare.js
+          node --check platform/web/quality.js
+      - name: Verify route and bootstrap contracts
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('platform/web/index.html','utf8');
+          const app = fs.readFileSync('platform/web/app.js','utf8');
+          const cmp = fs.readFileSync('platform/web/compare.js','utf8');
+          for (const script of ['customer.js','compare.js','quality.js','app.js']) {
+            if (!html.includes('/web/'+script)) throw Error('Missing '+script+' in HTML');
+          }
+          if (!app.includes("comparisons:Compare.page") || !app.includes("quality:Quality.page")) throw Error('Missing integrated analytics routes');
+          for (const id of ['main_5pct','comparison_no_cap','comparison_linear','comparison_homogeneous']) {
+            if (!cmp.includes(id)) throw Error('Missing supported archived comparison '+id);
+          }
+          console.log('Frontend module contracts passed.');
+          NODE
+
+  models:
+    name: Python model and archived solution checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install pinned research environment
+        run: python -m pip install -r requirements.txt pytest
+      - name: Test home preference validation
+        run: python -m pytest -q tests/test_customer_inputs.py
+      - name: Verify archived trajectories
+        run: python -B verify.py
+      - name: Validate saved archive data contract
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          cases=['main_5pct','comparison_no_cap','comparison_linear','comparison_homogeneous']
+          for case in cases:
+              root=Path('results/tables')/case
+              s=json.loads((root/'summary.json').read_text())
+              assert s['validation_pass'] and s['solver_status']=='optimal',case
+              with (root/'aggregate_timeseries.csv').open(newline='') as f:
+                  rows=list(csv.DictReader(f))
+              assert len(rows)==24,(case,len(rows))
+              assert abs(s['baseline_HVAC_kWh']-s['controlled_HVAC_kWh']-s['reduction_kWh'])<1e-5,case
+              assert len(list(csv.DictReader((root/'household_summary.csv').open())))==180,case
+          print('Four archived comparisons: 24 intervals, 180 homes and energy identities verified.')
+          PY

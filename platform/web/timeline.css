@@ -1,0 +1,10 @@
+
+.global-timeline{position:relative;padding:10px 30px 7px;background:#f1f8f4;border-bottom:1px solid #dceae2}
+.global-timeline[hidden]{display:none!important}
+.global-time-heading,.global-time-ticks{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.global-time-heading{font-size:11px;font-weight:700;letter-spacing:.08em;color:#5d8072}
+.global-time-heading b{font-variant-numeric:tabular-nums;color:#126d58;letter-spacing:normal;margin-left:10px;font-size:13px}
+.global-time-heading small{font-size:11px;color:#5d8072;letter-spacing:normal;font-weight:500}
+#globalTimeSlider{width:100%;margin:9px 0 1px;accent-color:#19765e;cursor:pointer}
+.global-time-ticks{font-size:10px;color:#70877b;font-variant-numeric:tabular-nums}
+@media(max-width:730px){.global-timeline{padding:10px 16px 6px}.global-time-heading{align-items:flex-start;flex-direction:column;gap:3px}.global-time-heading b{margin-left:5px}}
