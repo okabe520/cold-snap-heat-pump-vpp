@@ -1,0 +1,32 @@
+{
+  "main_commit": "76383530536c99ef2764a19f1ca60def818ca8fb",
+  "baseline_hashes": {
+    "p": "66771a09fcf30516f0a6e4afb8d44a4904b20fd43e3a5c0927b302a849ac579f",
+    "ta": "513e0c5a8a06570ea7b8a1c523e96b8cec82677ed47bbb2627ba704be5b68f49",
+    "tm": "5050dc78fc70b7bad4542e92e0503ed7f7eb51f66fc111cd743ec05053396b63",
+    "setpoint": "3333900109de8eb9e63594bee27d03ab39e29c75c4fcd1cf540e22d80e10977d",
+    "qth": "156f522775aff1f7c68a6f6abd919c74f7369bdcae47e05555bd9220dab073e9",
+    "bgP": "9eceeacae7ef374899cdd2d0ff6ad59e79c56063c46db23cfc26950fc9afc616",
+    "bgQ": "731b662eb547a9dbb824c0b7054073e6d82ad030dcd88d217c3620bc835b2332"
+  },
+  "baseline_unchanged_across_five_solves": true,
+  "reference_objective_difference_USD": -1.1368683772161603e-13,
+  "reference_power_max_difference_kW": 0.0,
+  "reference_air_max_difference_C": 0.0,
+  "request": {
+    "house_id": "H001",
+    "preferred_C": 20.73560843944952,
+    "minimum_C": 18.0,
+    "maximum_C": 22.5
+  },
+  "economics": {
+    "fixed_reward_USD": 1.0,
+    "c0_USD_per_kWh": 1.5,
+    "beta_USD_per_kWh2": 1.25,
+    "gamma_USD_per_C2h": 1.3480869982463206,
+    "reference_reduction_kWh": 1.1987243264677636,
+    "comfort_reference_C2h": 2.0,
+    "retail_USD_per_kWh": 0.305,
+    "profile_house_id": "H001"
+  }
+}

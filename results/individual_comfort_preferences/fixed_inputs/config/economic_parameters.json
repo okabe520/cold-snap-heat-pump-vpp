@@ -1,0 +1,10 @@
+{
+  "fixed_reward_USD": 1.0,
+  "c0_USD_per_kWh": 1.5,
+  "beta_USD_per_kWh2": 1.25,
+  "gamma_USD_per_C2h": 1.3480869982463206,
+  "reference_reduction_kWh": 1.1987243264677636,
+  "comfort_reference_C2h": 2.0,
+  "retail_USD_per_kWh": 0.305,
+  "profile_house_id": "H001"
+}

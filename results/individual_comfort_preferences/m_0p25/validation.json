@@ -1,0 +1,17 @@
+{
+  "plant_max_abs_C": 1.8971491044794675e-12,
+  "controller_max_abs_kW": 1.7832402221529264e-12,
+  "heat_conversion_max_abs_kWth": 0.0,
+  "initial_max_abs_C": 7.780442956573097e-13,
+  "active_balance_max_abs_kW_or_kvar": 1.3642420526593924e-12,
+  "power_bound_max_violation_kW": 0.0,
+  "setpoint_bound_max_violation_C": 0.0,
+  "air_bound_max_violation_C": 0.0,
+  "terminal_air_max_violation_C": 0.0,
+  "DR_shortfall_kWh": 0.0,
+  "voltage_max_violation_pu": 0.0,
+  "branch_max_violation_kVA": 0.0,
+  "validation_pass": true,
+  "failed_checks": "",
+  "aggregate_cap_max_violation_kW": 0.0
+}

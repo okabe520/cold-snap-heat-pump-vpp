@@ -1,0 +1,10 @@
+{
+  "gamma_low": {
+    "max_power_difference_from_main_kW": 1.7165113908035323e-07,
+    "max_air_difference_from_main_C": 8.667833739650632e-08
+  },
+  "gamma_high": {
+    "max_power_difference_from_main_kW": 2.2845942471150238e-08,
+    "max_air_difference_from_main_C": 1.1669026633853719e-08
+  }
+}

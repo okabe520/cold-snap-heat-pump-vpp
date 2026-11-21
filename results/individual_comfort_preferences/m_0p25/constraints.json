@@ -1,0 +1,104 @@
+{
+  "power_lower": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 0.9636784875201099,
+    "maximum_dual": 1.241268612185755e-10,
+    "selected_active": 0,
+    "selected_max_dual": 2.9780517338578454e-11
+  },
+  "power_upper": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 0.7213650554660207,
+    "maximum_dual": 7.484194444915982e-11,
+    "selected_active": 0,
+    "selected_max_dual": 2.1163156453295933e-11
+  },
+  "setpoint_lower": {
+    "active_slack_le_1e_minus5": 1,
+    "positive_dual_gt_1e_minus6": 2,
+    "minimum_slack": 1.0634135350073848e-08,
+    "maximum_dual": 0.03707307014036852,
+    "selected_active": 0,
+    "selected_max_dual": 3.124093189621977e-10
+  },
+  "setpoint_upper": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 1.7788343043348966,
+    "maximum_dual": 2.5475065737557283e-11,
+    "selected_active": 0,
+    "selected_max_dual": 2.083093567315215e-11
+  },
+  "air_lower": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 0.22217139461080038,
+    "maximum_dual": 6.8353328439009474e-09,
+    "selected_active": 0,
+    "selected_max_dual": 1.821641549817692e-10
+  },
+  "air_upper": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 1.7741148892621794,
+    "maximum_dual": 2.5584087489040508e-11,
+    "selected_active": 0,
+    "selected_max_dual": 2.096003528231838e-11
+  },
+  "terminal_lower": {
+    "active_slack_le_1e_minus5": 180,
+    "positive_dual_gt_1e_minus6": 180,
+    "minimum_slack": 6.700684451743655e-11,
+    "maximum_dual": 3.6720384275139564,
+    "selected_active": 1,
+    "selected_max_dual": 2.49983363435384
+  },
+  "terminal_upper": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 1.111111110954623,
+    "maximum_dual": 3.945112393045604e-11,
+    "selected_active": 0,
+    "selected_max_dual": 3.79791658975992e-11
+  },
+  "reduction_epigraph": {
+    "active_slack_le_1e_minus5": 180,
+    "positive_dual_gt_1e_minus6": 180,
+    "minimum_slack": 2.3350210653916292e-11,
+    "maximum_dual": 4.272837528033327,
+    "selected_active": 1,
+    "selected_max_dual": 4.272837528033327
+  },
+  "dr": {
+    "active_slack_le_1e_minus5": 1,
+    "positive_dual_gt_1e_minus6": 1,
+    "minimum_slack": 6.59952092973981e-11,
+    "maximum_dual": 6.95709241399671
+  },
+  "aggregate_cap": {
+    "active_slack_le_1e_minus5": 2,
+    "positive_dual_gt_1e_minus6": 2,
+    "minimum_slack": 8.200102791233732e-09,
+    "maximum_dual": 1.0185093886381769
+  },
+  "voltage_lower": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 0.029611484794436538,
+    "maximum_dual": 1.6508026522896613e-09
+  },
+  "voltage_upper": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 0.10250000000000004,
+    "maximum_dual": 6.823804065916219e-10
+  },
+  "branch_capacity": {
+    "active_slack_le_1e_minus5": 0,
+    "positive_dual_gt_1e_minus6": 0,
+    "minimum_slack": 0.12814316166791648,
+    "maximum_dual": 2.7564121235168064e-10
+  }
+}
