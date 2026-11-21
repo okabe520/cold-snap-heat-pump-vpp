@@ -1,0 +1,6 @@
+case,plant_max_abs_C,controller_max_abs_kW,heat_conversion_max_abs_kWth,initial_max_abs_C,active_balance_max_abs_kW_or_kvar,power_bound_max_violation_kW,setpoint_bound_max_violation_C,air_bound_max_violation_C,terminal_air_max_violation_C,DR_shortfall_kWh,voltage_max_violation_pu,branch_max_violation_kVA,validation_pass,failed_checks,aggregate_cap_max_violation_kW
+S0,3.3288927170360694e-12,3.1299407510232413e-12,0.0,1.3535839116229909e-12,1.3642420526593924e-12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,True,,0.0
+S1,2.6787461138155777e-12,2.771782803279166e-12,0.0,1.9326762412674725e-12,9.094947017729282e-13,0.0,0.0,0.0,0.0,0.0,0.0,0.0,True,,0.0
+S2,2.4300561562995426e-12,3.1032953984322376e-12,0.0,2.4300561562995426e-12,9.094947017729282e-13,0.0,0.0,0.0,0.0,0.0,0.0,0.0,True,,0.0
+H001_Balanced,2.0961010704922955e-12,2.815081501239547e-12,0.0,1.4281908988778014e-12,1.3642420526593924e-12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,True,,0.0
+H001_Rewards_First,3.154809746774845e-12,4.260591879301501e-12,0.0,2.291500322826323e-12,1.3642420526593924e-12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,True,,0.0

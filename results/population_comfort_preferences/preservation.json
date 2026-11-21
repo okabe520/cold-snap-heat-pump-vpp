@@ -1,0 +1,13 @@
+{
+  "inputs_byte_identical": true,
+  "main_unchanged": true,
+  "frontend_unchanged": true,
+  "cases": {
+    "S0": "S0",
+    "S1": "S1",
+    "S2": "S2",
+    "H001_Comfort_First": "S1",
+    "H001_Balanced": "H001_Balanced",
+    "H001_Rewards_First": "H001_Rewards_First"
+  }
+}

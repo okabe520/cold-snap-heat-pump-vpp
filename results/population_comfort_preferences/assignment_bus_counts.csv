@@ -1,0 +1,179 @@
+bus_id,preference,count,scenario
+2,Balanced,5,S0
+3,Balanced,5,S0
+4,Balanced,6,S0
+5,Balanced,3,S0
+6,Balanced,3,S0
+7,Balanced,10,S0
+8,Balanced,10,S0
+9,Balanced,3,S0
+10,Balanced,3,S0
+11,Balanced,2,S0
+12,Balanced,3,S0
+13,Balanced,3,S0
+14,Balanced,6,S0
+15,Balanced,3,S0
+16,Balanced,3,S0
+17,Balanced,3,S0
+18,Balanced,4,S0
+19,Balanced,4,S0
+20,Balanced,4,S0
+21,Balanced,4,S0
+22,Balanced,4,S0
+23,Balanced,4,S0
+24,Balanced,20,S0
+25,Balanced,20,S0
+26,Balanced,3,S0
+27,Balanced,3,S0
+28,Balanced,3,S0
+29,Balanced,6,S0
+30,Balanced,10,S0
+31,Balanced,7,S0
+32,Balanced,10,S0
+33,Balanced,3,S0
+2,Balanced,1,S1
+2,Comfort First,3,S1
+2,Rewards First,1,S1
+3,Balanced,3,S1
+3,Comfort First,1,S1
+3,Rewards First,1,S1
+4,Balanced,5,S1
+4,Comfort First,1,S1
+5,Balanced,2,S1
+5,Comfort First,1,S1
+6,Balanced,1,S1
+6,Comfort First,1,S1
+6,Rewards First,1,S1
+7,Balanced,8,S1
+7,Comfort First,1,S1
+7,Rewards First,1,S1
+8,Balanced,5,S1
+8,Comfort First,2,S1
+8,Rewards First,3,S1
+9,Balanced,2,S1
+9,Rewards First,1,S1
+10,Balanced,1,S1
+10,Rewards First,2,S1
+11,Balanced,1,S1
+11,Comfort First,1,S1
+12,Balanced,3,S1
+13,Balanced,1,S1
+13,Comfort First,2,S1
+14,Balanced,2,S1
+14,Comfort First,4,S1
+15,Balanced,3,S1
+16,Balanced,3,S1
+17,Balanced,1,S1
+17,Comfort First,1,S1
+17,Rewards First,1,S1
+18,Balanced,1,S1
+18,Comfort First,3,S1
+19,Balanced,2,S1
+19,Rewards First,2,S1
+20,Balanced,3,S1
+20,Rewards First,1,S1
+21,Balanced,3,S1
+21,Rewards First,1,S1
+22,Balanced,3,S1
+22,Comfort First,1,S1
+23,Comfort First,2,S1
+23,Rewards First,2,S1
+24,Balanced,9,S1
+24,Comfort First,5,S1
+24,Rewards First,6,S1
+25,Balanced,8,S1
+25,Comfort First,7,S1
+25,Rewards First,5,S1
+26,Balanced,2,S1
+26,Comfort First,1,S1
+27,Balanced,1,S1
+27,Comfort First,1,S1
+27,Rewards First,1,S1
+28,Comfort First,2,S1
+28,Rewards First,1,S1
+29,Balanced,2,S1
+29,Comfort First,3,S1
+29,Rewards First,1,S1
+30,Balanced,4,S1
+30,Comfort First,3,S1
+30,Rewards First,3,S1
+31,Balanced,2,S1
+31,Comfort First,4,S1
+31,Rewards First,1,S1
+32,Balanced,6,S1
+32,Comfort First,3,S1
+32,Rewards First,1,S1
+33,Balanced,2,S1
+33,Comfort First,1,S1
+2,Balanced,1,S2
+2,Comfort First,3,S2
+2,Rewards First,1,S2
+3,Balanced,3,S2
+3,Rewards First,2,S2
+4,Balanced,2,S2
+4,Comfort First,1,S2
+4,Rewards First,3,S2
+5,Balanced,2,S2
+5,Rewards First,1,S2
+6,Balanced,1,S2
+6,Comfort First,1,S2
+6,Rewards First,1,S2
+7,Balanced,3,S2
+7,Comfort First,1,S2
+7,Rewards First,6,S2
+8,Balanced,2,S2
+8,Comfort First,2,S2
+8,Rewards First,6,S2
+9,Balanced,1,S2
+9,Rewards First,2,S2
+10,Rewards First,3,S2
+11,Comfort First,1,S2
+11,Rewards First,1,S2
+12,Rewards First,3,S2
+13,Balanced,3,S2
+14,Comfort First,4,S2
+14,Rewards First,2,S2
+15,Balanced,2,S2
+15,Rewards First,1,S2
+16,Balanced,1,S2
+16,Rewards First,2,S2
+17,Balanced,1,S2
+17,Rewards First,2,S2
+18,Comfort First,3,S2
+18,Rewards First,1,S2
+19,Rewards First,4,S2
+20,Balanced,2,S2
+20,Rewards First,2,S2
+21,Balanced,2,S2
+21,Rewards First,2,S2
+22,Balanced,1,S2
+22,Comfort First,1,S2
+22,Rewards First,2,S2
+23,Balanced,2,S2
+23,Rewards First,2,S2
+24,Balanced,2,S2
+24,Comfort First,5,S2
+24,Rewards First,13,S2
+25,Balanced,6,S2
+25,Comfort First,4,S2
+25,Rewards First,10,S2
+26,Balanced,2,S2
+26,Rewards First,1,S2
+27,Balanced,1,S2
+27,Rewards First,2,S2
+28,Comfort First,2,S2
+28,Rewards First,1,S2
+29,Balanced,3,S2
+29,Comfort First,1,S2
+29,Rewards First,2,S2
+30,Balanced,1,S2
+30,Comfort First,3,S2
+30,Rewards First,6,S2
+31,Balanced,3,S2
+31,Comfort First,1,S2
+31,Rewards First,3,S2
+32,Balanced,5,S2
+32,Comfort First,3,S2
+32,Rewards First,2,S2
+33,Balanced,2,S2
+33,Rewards First,1,S2

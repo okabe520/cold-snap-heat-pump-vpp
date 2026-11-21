@@ -1,0 +1,35 @@
+{
+  "frozen_inputs_unchanged": true,
+  "cases": {
+    "S0": {
+      "solver_status": "optimal",
+      "validation_pass": true,
+      "financial_and_temperature_reconstruction_pass": true,
+      "maximum_validation_residual": 3.3288927170360694e-12
+    },
+    "S1": {
+      "solver_status": "optimal",
+      "validation_pass": true,
+      "financial_and_temperature_reconstruction_pass": true,
+      "maximum_validation_residual": 2.771782803279166e-12
+    },
+    "S2": {
+      "solver_status": "optimal",
+      "validation_pass": true,
+      "financial_and_temperature_reconstruction_pass": true,
+      "maximum_validation_residual": 3.1032953984322376e-12
+    },
+    "H001_Balanced": {
+      "solver_status": "optimal",
+      "validation_pass": true,
+      "financial_and_temperature_reconstruction_pass": true,
+      "maximum_validation_residual": 2.815081501239547e-12
+    },
+    "H001_Rewards_First": {
+      "solver_status": "optimal",
+      "validation_pass": true,
+      "financial_and_temperature_reconstruction_pass": true,
+      "maximum_validation_residual": 4.260591879301501e-12
+    }
+  }
+}
