@@ -1,0 +1,14 @@
+{
+  "preferred_changed": true,
+  "baseline_recomputed": true,
+  "other_179_assignment_unchanged": true,
+  "other_179_baseline_power_max_change_kW": 0.0,
+  "other_179_baseline_state_max_change_C": 0.0,
+  "portfolio_baseline_identity_error_kWh": 9.094947017729282e-13,
+  "background_P_identity_error_kW": 5.684341886080802e-14,
+  "background_Q_identity_error_kvar": 2.842170943040401e-14,
+  "background_change_outside_selected_bus_kW": 0.0,
+  "baseline_air_translation_max_error_C": 7.105427357601002e-15,
+  "baseline_power_slope_identity_max_kW": 4.739264536368637e-15,
+  "physical_parameters_unchanged": true
+}

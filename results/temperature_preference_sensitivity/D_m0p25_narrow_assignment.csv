@@ -1,0 +1,181 @@
+house_id,archetype,bus_id,preference,multiplier
+H001,A,2,Rewards First,0.25
+H002,B,2,Comfort First,4.0
+H003,A,2,Rewards First,0.25
+H004,C,2,Balanced,1.0
+H005,A,2,Comfort First,4.0
+H006,B,3,Balanced,1.0
+H007,A,3,Balanced,1.0
+H008,C,3,Comfort First,4.0
+H009,A,3,Rewards First,0.25
+H010,B,3,Balanced,1.0
+H011,A,4,Balanced,1.0
+H012,B,4,Balanced,1.0
+H013,A,4,Comfort First,4.0
+H014,C,4,Balanced,1.0
+H015,A,4,Balanced,1.0
+H016,B,4,Balanced,1.0
+H017,A,5,Balanced,1.0
+H018,C,5,Comfort First,4.0
+H019,A,5,Balanced,1.0
+H020,B,6,Balanced,1.0
+H021,A,6,Comfort First,4.0
+H022,B,6,Rewards First,0.25
+H023,A,7,Balanced,1.0
+H024,C,7,Balanced,1.0
+H025,A,7,Rewards First,0.25
+H026,B,7,Balanced,1.0
+H027,A,7,Balanced,1.0
+H028,C,7,Balanced,1.0
+H029,A,7,Balanced,1.0
+H030,B,7,Comfort First,4.0
+H031,A,7,Balanced,1.0
+H032,B,7,Balanced,1.0
+H033,A,8,Balanced,1.0
+H034,C,8,Comfort First,4.0
+H035,A,8,Balanced,1.0
+H036,B,8,Balanced,1.0
+H037,A,8,Balanced,1.0
+H038,C,8,Rewards First,0.25
+H039,A,8,Balanced,1.0
+H040,B,8,Rewards First,0.25
+H041,A,8,Comfort First,4.0
+H042,B,8,Rewards First,0.25
+H043,A,9,Balanced,1.0
+H044,C,9,Balanced,1.0
+H045,A,9,Rewards First,0.25
+H046,B,10,Balanced,1.0
+H047,A,10,Rewards First,0.25
+H048,C,10,Rewards First,0.25
+H049,A,11,Comfort First,4.0
+H050,B,11,Balanced,1.0
+H051,A,12,Balanced,1.0
+H052,B,12,Balanced,1.0
+H053,A,12,Balanced,1.0
+H054,C,13,Balanced,1.0
+H055,A,13,Comfort First,4.0
+H056,B,13,Comfort First,4.0
+H057,A,14,Comfort First,4.0
+H058,C,14,Comfort First,4.0
+H059,A,14,Balanced,1.0
+H060,B,14,Comfort First,4.0
+H061,A,14,Comfort First,4.0
+H062,B,14,Balanced,1.0
+H063,A,15,Balanced,1.0
+H064,C,15,Balanced,1.0
+H065,A,15,Balanced,1.0
+H066,B,16,Balanced,1.0
+H067,A,16,Balanced,1.0
+H068,C,16,Balanced,1.0
+H069,A,17,Comfort First,4.0
+H070,B,17,Rewards First,0.25
+H071,A,17,Balanced,1.0
+H072,B,18,Comfort First,4.0
+H073,A,18,Comfort First,4.0
+H074,C,18,Balanced,1.0
+H075,A,18,Comfort First,4.0
+H076,B,19,Rewards First,0.25
+H077,A,19,Balanced,1.0
+H078,C,19,Balanced,1.0
+H079,A,19,Rewards First,0.25
+H080,B,20,Balanced,1.0
+H081,A,20,Balanced,1.0
+H082,B,20,Balanced,1.0
+H083,A,20,Rewards First,0.25
+H084,C,21,Rewards First,0.25
+H085,A,21,Balanced,1.0
+H086,B,21,Balanced,1.0
+H087,A,21,Balanced,1.0
+H088,C,22,Balanced,1.0
+H089,A,22,Balanced,1.0
+H090,B,22,Comfort First,4.0
+H091,A,22,Balanced,1.0
+H092,B,23,Comfort First,4.0
+H093,A,23,Rewards First,0.25
+H094,C,23,Rewards First,0.25
+H095,A,23,Comfort First,4.0
+H096,B,24,Comfort First,4.0
+H097,A,24,Comfort First,4.0
+H098,C,24,Rewards First,0.25
+H099,A,24,Balanced,1.0
+H100,B,24,Balanced,1.0
+H101,A,24,Balanced,1.0
+H102,B,24,Rewards First,0.25
+H103,A,24,Comfort First,4.0
+H104,C,24,Comfort First,4.0
+H105,A,24,Rewards First,0.25
+H106,B,24,Comfort First,4.0
+H107,A,24,Balanced,1.0
+H108,C,24,Balanced,1.0
+H109,A,24,Rewards First,0.25
+H110,B,24,Balanced,1.0
+H111,A,24,Balanced,1.0
+H112,B,24,Rewards First,0.25
+H113,A,24,Rewards First,0.25
+H114,C,24,Balanced,1.0
+H115,A,24,Balanced,1.0
+H116,B,25,Rewards First,0.25
+H117,A,25,Balanced,1.0
+H118,C,25,Comfort First,4.0
+H119,A,25,Comfort First,4.0
+H120,B,25,Balanced,1.0
+H121,A,25,Balanced,1.0
+H122,B,25,Comfort First,4.0
+H123,A,25,Balanced,1.0
+H124,C,25,Balanced,1.0
+H125,A,25,Comfort First,4.0
+H126,B,25,Rewards First,0.25
+H127,A,25,Comfort First,4.0
+H128,C,25,Comfort First,4.0
+H129,A,25,Rewards First,0.25
+H130,B,25,Balanced,1.0
+H131,A,25,Balanced,1.0
+H132,B,25,Comfort First,4.0
+H133,A,25,Rewards First,0.25
+H134,C,25,Rewards First,0.25
+H135,A,25,Balanced,1.0
+H136,B,26,Balanced,1.0
+H137,A,26,Balanced,1.0
+H138,C,26,Comfort First,4.0
+H139,A,27,Rewards First,0.25
+H140,B,27,Comfort First,4.0
+H141,A,27,Balanced,1.0
+H142,B,28,Rewards First,0.25
+H143,A,28,Comfort First,4.0
+H144,C,28,Comfort First,4.0
+H145,A,29,Comfort First,4.0
+H146,B,29,Balanced,1.0
+H147,A,29,Comfort First,4.0
+H148,C,29,Comfort First,4.0
+H149,A,29,Rewards First,0.25
+H150,B,29,Balanced,1.0
+H151,A,30,Balanced,1.0
+H152,B,30,Balanced,1.0
+H153,A,30,Balanced,1.0
+H154,C,30,Rewards First,0.25
+H155,A,30,Rewards First,0.25
+H156,B,30,Comfort First,4.0
+H157,A,30,Balanced,1.0
+H158,C,30,Comfort First,4.0
+H159,A,30,Comfort First,4.0
+H160,B,30,Rewards First,0.25
+H161,A,31,Comfort First,4.0
+H162,B,31,Balanced,1.0
+H163,A,31,Comfort First,4.0
+H164,C,31,Balanced,1.0
+H165,A,31,Comfort First,4.0
+H166,B,31,Comfort First,4.0
+H167,A,31,Rewards First,0.25
+H168,C,32,Balanced,1.0
+H169,A,32,Comfort First,4.0
+H170,B,32,Balanced,1.0
+H171,A,32,Balanced,1.0
+H172,B,32,Comfort First,4.0
+H173,A,32,Comfort First,4.0
+H174,C,32,Balanced,1.0
+H175,A,32,Balanced,1.0
+H176,B,32,Balanced,1.0
+H177,A,32,Rewards First,0.25
+H178,C,33,Balanced,1.0
+H179,A,33,Balanced,1.0
+H180,B,33,Comfort First,4.0

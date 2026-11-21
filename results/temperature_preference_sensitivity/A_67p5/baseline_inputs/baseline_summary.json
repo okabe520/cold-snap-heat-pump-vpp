@@ -1,0 +1,8 @@
+{
+  "E_base_kWh": 4314.371090206247,
+  "required_kWh": 215.71855451031234,
+  "zoh_identity_residual": 6.661338147750939e-16,
+  "background_min_P_kW": 0.0,
+  "background_min_Q_kvar": 0.0,
+  "background_reconstruction_residual_kW": 5.684341886080802e-14
+}

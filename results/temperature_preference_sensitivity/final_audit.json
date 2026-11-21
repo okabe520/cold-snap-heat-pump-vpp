@@ -1,0 +1,11 @@
+{
+  "new_full_solves": 19,
+  "revalidated_case_records": 25,
+  "all_optimal": true,
+  "all_validation_pass": true,
+  "frozen_inputs_unchanged": true,
+  "S1_assignment_unchanged": true,
+  "customer_financial_reconstruction_pass": true,
+  "fixed_baseline_cases_exact": true,
+  "maximum_objective_reconstruction_error_USD": 4.699495548265986e-08
+}
