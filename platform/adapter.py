@@ -31,7 +31,7 @@ def comparison_group(model,info):
  kind='homogeneous' if info['homogeneous'] else 'heterogeneous';inputs=model/'data/processed'/kind
  cfg=read_json(model/'config/scenarios.json');houses=[numeric(h) for h in rows(inputs/'houses_180.csv')]
  keys=['house_id','archetype','bus_id','T_normal_C','R_ao_K_per_kW','R_am_K_per_kW','C_a_kWh_per_K','C_m_kWh_per_K']
- normalized=[{**{k:h[k] for k in keys},'comfort_min_C':h.get('comfort_min_C',cfg['T_a_min_C']),'comfort_max_C':h.get('comfort_max_C',cfg['T_a_max_C'])} for h in houses]
+ normalized=[{**{k:h[k] for k in keys},'comfort_min_C':h.get('comfort_min_C',cfg['T_a_min_C']),'comfort_max_C':h.get('comfort_max_C',cfg['T_a_max_C']),'comfort_multiplier':h.get('comfort_multiplier',1)} for h in houses]
  physical={k:cfg[k] for k in ['dt_h','T_set_min_C','T_set_max_C','epsilon_a_C','PF','V_min_pu','V_max_pu','alpha']}
  digest=hashlib.sha256(json.dumps([normalized,physical,info['c0'],info.get('fixed_reward_USD',0),info['aggregate_cap'],info.get('network_in_solver',True)],sort_keys=True).encode())
  with np.load(inputs/'baseline.npz') as b:
@@ -48,13 +48,18 @@ def catalog():
   if not result.exists():continue
   item=read_json(result)
   if item.get('solver_status')!='optimal' or item.get('c0')!=e['c0_USD_per_kWh'] or item.get('fixed_reward_USD',0)!=e['fixed_reward_USD']:continue
-  if item.get('dual_analysis_case'):label={'default':'Default comfort','lower_preferred':'Lower preference','narrow_comfort':'Narrow comfort'}[item['dual_analysis_case']]
+  if item.get('participation_model'):
+   priority=item.get('customer',{}).get('priority')
+   label={'comfort':'Comfort First','balanced':'Balanced','rewards':'Rewards First'}.get(priority,'Mixed preferences')
+   customer=item.get('customer',{})
+   if customer.get('minimum_C',18)>18+1e-8:label+=f" · {customer['minimum_C']*1.8+32:.1f}°F minimum"
+  elif item.get('dual_analysis_case'):label={'default':'Default comfort','lower_preferred':'Lower preference','narrow_comfort':'Narrow comfort'}[item['dual_analysis_case']]
   elif item.get('customer'):label=f"My home · {item['customer']['preferred_C']*1.8+32:.1f}°F"
   elif item['beta']==0:label='Linear compensation'
   elif abs(item['gamma']-2*e['gamma_USD_per_C2h'])<1e-8:label='Comfort ×2'
   else:label='Winter emergency'
   item.update(id=job['result_id'],label=label,origin='local',comparison_group=comparison_group(p.parent,item));out.append(item)
- out.sort(key=lambda x:(x['label']!='Winter emergency',x['id']))
+ out.sort(key=lambda x:(not bool(x.get('participation_model')),x['id']!='run_priority0002',x['id']))
  return out
 
 def paths(case):

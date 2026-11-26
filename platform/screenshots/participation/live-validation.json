@@ -1,0 +1,15 @@
+{
+  "id": "run_ffc48a48d3a6",
+  "solver_status": "optimal",
+  "elapsed_s": 320.5797927379608,
+  "priority": "rewards",
+  "reduction_kWh": 2.1753916837465717,
+  "total_DR_USD": 7.220793136690947,
+  "bill_savings_USD": 0.6634944635427044,
+  "total_benefit_USD": 7.884287600233652,
+  "baseline_exactly_unchanged": true,
+  "other_179_preferences_unchanged": true,
+  "stationarity_max": 1.128502180591795e-09,
+  "aggregate_cap_max_violation_kW": 0,
+  "objective_reconstruction_abs_USD": 3.270906745456159e-08
+}

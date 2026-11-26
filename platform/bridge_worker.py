@@ -29,7 +29,9 @@ def main():
         gamma=request.get('gamma',e['gamma_USD_per_C2h']) if not archived else archived['gamma']
         cap=archived['aggregate_cap'] if archived else True
         update('running','Optimizing savings')
-        problem=VPPProblem(d,b,cap=cap,network=True);info,r=problem.solve(beta,gamma)
+        from participation import ParticipationProblem,save_duals
+        engine=VPPProblem if archived else ParticipationProblem
+        problem=engine(d,b,cap=cap,network=True);info,r=problem.solve(beta,gamma)
         if r is None:raise ValueError('Widen your temperature limits or adjust your preferred temperature, then try again.')
         update('running','Checking comfort')
         info.update(validate(d,b,r,info['required_kWh']))
@@ -39,7 +41,11 @@ def main():
         info.update(scenario=case,source_scenario=args.case,aggregate_cap_max_violation_kW=excess,solution_method='full_180_house_network_conic_solve',objective_reconstruction_abs_USD=abs(info['objective_USD_equivalent']-info['compensation_USD']-info['weighted_comfort_USD_equivalent']),economic_schedule='V2' if archived else 'Winter emergency')
         if request.get('customer'):
             info.update(customer=request['customer'],customer_baseline_check=b['customer_baseline_check'])
+        if not archived:
+            from live_shadows import kkt
+            info['kkt']=kkt(problem)
         save(d,b,case,r,info)
+        if not archived:save_duals(problem,work/'results/tables'/case)
         update('done','Ready',result_id=case,solver_status=info['solver_status'],elapsed_s=time.time()-began)
     except Exception as ex:
         update('failed','Try again',error=str(ex));traceback.print_exc();sys.exit(1)

@@ -49,3 +49,17 @@
 .shadow-case-buttons{display:flex;gap:12px;flex-wrap:wrap}
 @media(max-width:1200px){.shadow-panels{grid-template-columns:1fr}.shadow-dr{gap:24px}.shadow-price-equation{font-size:19px}.shadow-stats{gap:10px}}
 @media(max-width:760px){.shadow-dr{grid-template-columns:1fr;gap:16px}.shadow-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shadow-kkt-equations{grid-template-columns:1fr}.shadow-cost-values{gap:12px}.shadow-price-equation{font-size:17px}}
+
+/* Participation priority: one quiet moving surface, native palette and icon strokes. */
+.priority-field{border:0;padding:0;margin:26px 0 0;min-width:0}
+.priority-field legend{padding:0;margin-bottom:13px;font-size:18px;font-weight:550;letter-spacing:-.3px;color:var(--ink)}
+.priority-control{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border:1px solid var(--line);background:var(--bg);border-radius:13px}
+.priority-active{position:absolute;z-index:-1;left:5px;top:5px;bottom:5px;width:calc((100% - 18px)/3);border:1px solid #c8dfd4;border-radius:9px;background:var(--mint);box-shadow:0 2px 4px #173c3b08;transform:translateX(calc(var(--priority-index)*(100% + 4px)));transition:transform 280ms cubic-bezier(.22,.75,.2,1)}
+.priority-control button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:62px;padding:12px 8px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:500;color:var(--text);transition:color 180ms,background 180ms,transform 140ms}
+.priority-control button svg{width:21px;height:21px;flex-shrink:0;transition:transform 220ms}
+.priority-control button[aria-checked=true]{color:var(--teal);font-weight:600}
+.priority-control button:hover:not(:disabled){background:#176d6108;color:var(--teal)}
+.priority-control button:active:not(:disabled){transform:scale(.98)}
+.priority-control button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+@media(max-width:540px){.priority-control button{flex-direction:column;gap:7px;min-height:78px;font-size:12px;padding:10px 3px}.priority-field legend{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.priority-active,.priority-control button,.priority-control button svg{transition:none}}

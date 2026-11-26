@@ -19,7 +19,7 @@ def restore_published_results():
         info=json.loads((source/'tables'/f'{name}_summary.json').read_text())
         customer=json.loads((source/'cases'/name/'customer.json').read_text())
         work.mkdir(parents=True,exist_ok=True)
-        d,b,_=prepare_run(work,customer)
+        d,b,_=prepare_run(work,customer,archived=info)
         saved_inputs=source/'cases'/name/'data/processed/heterogeneous'
         with np.load(saved_inputs/'baseline.npz') as original:
             for key in ['p','ta','tm','bgP','bgQ']:

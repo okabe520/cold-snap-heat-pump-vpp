@@ -15,7 +15,10 @@ def read(path):return json.loads(path.read_text(encoding='utf-8'))
 def selected_analysis(case):
     from adapter import paths,catalog
     available=[dict(id=c['id'],label=c['label']) for c in catalog() if c.get('dual_analysis_case')]
-    _,out=paths(case);info=read(out/'summary.json');study=info.get('dual_analysis_case')
+    model,out=paths(case);info=read(out/'summary.json');study=info.get('dual_analysis_case')
+    if info.get('participation_model') and (out/'duals.npz').exists():
+        from live_shadows import analysis as live
+        return dict(live(model,out,case),available=True,selected_id=case,available_cases=available)
     # Only the exact restored published runs own these dual-variable datasets.
     expected={f'run_published{i:03d}':name for i,name in enumerate(CASES,1)}
     if expected.get(case)!=study or study not in CASES:

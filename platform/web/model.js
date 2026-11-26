@@ -16,7 +16,7 @@ function modelPage(){
  ${definition('Event',new Date(d.time.intervals[0]).toLocaleDateString('en-US',{timeZone:'America/New_York',year:'numeric',month:'short',day:'numeric'}))}
  ${definition('Window',`${hour(0)}–${hour(d.time.intervals.length)} EST`)}${definition('Time step',`${d.time.step_minutes} min`)}
  ${definition('Task',`${fmt(s.rho*100,0)}% · ${fmt(s.required_kWh,2)} kWh`)}${definition('Participation / home',money(s.fixed_reward_USD||0))}
- ${definition('c₀',`${money(s.c0)}/kWh`)}${definition('β',`${fmt(s.beta,6)} USD/kWh²`)}${definition('γ',`${fmt(weight(s.gamma),6)} USD/${cunit()}`)}
+ ${definition('c₀',`${money(s.c0)}/kWh`)}${definition('β',`${fmt(s.beta,6)} USD/kWh²`)}${definition(s.participation_model?'γᵢ':'γ',s.participation_model?`${rangeText(d.houses.map(h=>weight(h.comfort_weight_USD_per_C2h)),6)} USD/${cunit()}`:`${fmt(weight(s.gamma),6)} USD/${cunit()}`)}
  </div></section><section class="card"><div class="card-head"><h2>Constraints</h2></div><div class="definition-list">
  ${definition('Thermostat',`${fmt(temp(c.T_set_min_C),1)}–${fmt(temp(c.T_set_max_C),1)} ${tunit()}`)}
  ${definition('Indoor air',new Set(d.houses.map(h=>comfortRange(h))).size===1?comfortRange(d.houses[0]):'<button class="text-button" data-page="households">Household ranges ↗</button>')}
@@ -43,7 +43,7 @@ function equipmentChart(id,key){
 function drawModel(){
  const d=S.data;
  const equations={
-  objectiveEquation:String.raw`\min_{\boldsymbol{u},\boldsymbol{P},\boldsymbol{T}^{a},\boldsymbol{T}^{m},\boldsymbol{r}}\; J=\sum_{i=1}^{N}\left(c_0 r_i+\frac{\beta}{2}r_i^2\right)+\gamma\,\Delta t\sum_{i=1}^{N}\sum_{t=1}^{T}\left(T^a_{i,t}-T^{a,\mathrm{base}}_{i,t}\right)^2`,
+  objectiveEquation:String.raw`\min_{\boldsymbol{u},\boldsymbol{P},\boldsymbol{T}^{a},\boldsymbol{T}^{m},\boldsymbol{r}}\; J=\sum_{i=1}^{N}\left(c_0 r_i+\frac{\beta}{2}r_i^2\right)+\Delta t\sum_{i=1}^{N}\gamma_i\sum_{t=1}^{T}\left(T^a_{i,t}-T^{a,\mathrm{base}}_{i,t}\right)^2`,
   reductionEquation:String.raw`r_i=\max\!\left\{0,\;\Delta t\sum_{t=0}^{T-1}\left(P^{\mathrm{base}}_{i,t}-P_{i,t}\right)\right\}`,
  };
  for(const [id,latex] of Object.entries(equations))katex.render(latex,$(id),{displayMode:true,throwOnError:true,output:'htmlAndMathml'});

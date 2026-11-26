@@ -106,6 +106,8 @@ def main():
  ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8766);ap.add_argument('--no-browser',action='store_true');args=ap.parse_args()
  from snapshots import restore_published_results
  restore_published_results()
+ from participation_snapshots import restore_participation_results
+ restore_participation_results()
  server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler);url=f'http://127.0.0.1:{args.port}/';print('VelaGrid VPP · '+url,flush=True)
  if not args.no_browser:threading.Timer(.8,lambda:webbrowser.open(url)).start()
  try:server.serve_forever()

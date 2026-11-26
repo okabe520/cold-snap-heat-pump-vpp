@@ -15,7 +15,7 @@ def home():
     return {'house_id':h['house_id'],'archetype':h['archetype'],
             'preferred_C':float(h['T_normal_C']),'minimum_C':18.,'maximum_C':22.5,
             'area_ft2':{'A':1600,'B':1950,'C':2200}[h['archetype']],
-            'heating':'Heat pump'}
+            'heating':'Heat pump','priority':'balanced'}
 
 def preferences(obj):
     if obj.get('house_id')!=home()['house_id']:
@@ -33,10 +33,15 @@ def preferences(obj):
         raise ValueError('Choose a preferred temperature from 64.4°F to 72.5°F.')
     if lo<5 or hi>35:
         raise ValueError('Choose comfort limits from 41°F to 95°F.')
-    return dict(house_id=obj['house_id'],minimum_C=lo,preferred_C=pref,maximum_C=hi)
+    priority=obj.get('priority','balanced')
+    if priority not in ['comfort','balanced','rewards']:raise ValueError('Choose a participation priority.')
+    return dict(house_id=obj['house_id'],minimum_C=lo,preferred_C=pref,maximum_C=hi,priority=priority)
 
 def prepare_run(work, customer=None, archived=None):
     """Copy only required fixed inputs, then let src.prepare rebuild derived data."""
+    if not archived:
+        from participation import prepare_inputs
+        return prepare_inputs(work,preferences(customer) if customer else None,economics())
     import pandas as pd
     from src.prepare import load
     from src.baseline import simulate
