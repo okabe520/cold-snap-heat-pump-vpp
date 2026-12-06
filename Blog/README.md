@@ -1,6 +1,5 @@
-# VelaGrid Research Blog
+# VelaGrid Project Documentation
 
-This collection documents the engineering decisions behind VelaGrid, a study of residential heat pump demand response during a New England cold snap. Each article connects the model or system design to its assumptions, equations and evidence.
+Use this index to navigate the VelaGrid group project documentation.
 
-- [Section 2 · Optimization Modeling](Section%202/README.md)
-- Additional sections are forthcoming.
+- [Section 2 — Optimization Modeling](Section%202/README.md)

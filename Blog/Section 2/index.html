@@ -3,26 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VelaGrid — Optimization Modeling</title>
+<title>Section 2 — Optimization Modeling | VelaGrid</title>
 <link rel="stylesheet" href="assets/styles/article.css">
 <script defer src="assets/scripts/article.js"></script>
 </head>
 <body>
-<header><h1>From Residential Thermal Dynamics to Grid-Constrained Optimization: Modeling VPP Demand Response During a Winter Cold Snap</h1></header>
+<header><h1>Section 2 — Optimization Modeling</h1></header>
 <main class="layout">
 <nav aria-label="Article contents"><strong>Contents</strong><ol>
-<li><a href="#assumptions">Modeling assumptions</a></li><li><a href="#overview">Optimization overview</a></li><li><a href="#objective">Objective function</a></li><li><a href="#constraints">Operational constraints</a></li><li><a href="#network">Distribution network</a></li><li><a href="#solution">Convexity and solution</a></li><li><a href="#duals">Dual analysis</a></li><li><a href="#limitations">Limitations</a></li><li><a href="#conclusion">Conclusion</a></li>
+<li><a href="#assumptions">Modeling Assumptions</a></li>
+<li><a href="#overview">Optimization Overview</a></li>
+<li><a href="#objective">Objective Function</a></li>
+<li><a href="#constraints">Decision Variables &amp; Operational Constraints</a></li>
+<li><a href="#network">Distribution Network Integration</a></li>
+<li><a href="#solution">Convexity &amp; Solution Method</a></li>
+<li><a href="#duals">Dual Analysis &amp; Sensitivity</a></li>
 </ol><a href="#references">References</a></nav>
 <article>
-<p>Virtual power plants can coordinate distributed energy resources to provide demand-side flexibility, but the value of residential heating flexibility depends on more than the ability to reduce electricity consumption. A useful dispatch model must represent how thermostat decisions affect indoor temperature, how heat pump power changes aggregate electricity demand, and how those changes interact with distribution network operating limits.</p>
-<p>This article develops the mathematical optimization framework used in VelaGrid. Starting from a set of simplified physical models and operating assumptions, it formulates a centralized scheduling problem for 180 residential heat pump households over a six-hour winter event. The resulting model balances household compensation and thermal comfort while enforcing aggregate demand reduction, recovery, equipment, and distribution network constraints.</p>
-<figure><img src="assets/svg/overview.svg" alt="180 households are coordinated by a VPP aggregator for grid-constrained dispatch."></figure>
-<div class="metrics"><span>180 households</span><span>33 distribution buses</span><span>6-hour event</span><span>24 × 15-minute intervals</span></div>
+<p>Using the real-world inputs introduced in Section 1, we now examine how modeling assumptions turn household heating flexibility into a mathematical optimization problem. These assumptions determine how thermostat schedules translate into indoor temperatures and electrical loads, and which schedules can satisfy the event and feeder constraints.</p>
 
 <section id="assumptions">
-<h2>1. Modeling Assumptions: From Real Systems to a Tractable Model</h2>
+<h2>1. Modeling Assumptions</h2>
 <p>Real residential heating systems involve nonlinear equipment behavior, spatially varying indoor conditions, uncertain occupancy, and complex electrical network dynamics. Representing every physical detail would substantially increase the complexity of the scheduling problem.</p>
-<p>The model therefore retains the physical mechanisms most relevant to short-term demand response while simplifying other aspects of system behavior. Weather observations and solar inputs underpin the event scenario. The optimization treats their event trajectories and the electrical background load as fixed inputs. <a href="#ref-data">[1]</a></p>
+<p>The model retains the physical mechanisms most relevant to short-term scheduling. Outdoor temperature, solar gains, and electrical background load enter the optimization as fixed event trajectories. <a href="#ref-data">[1]</a></p>
 <table><thead><tr><th scope="col">Assumption</th><th scope="col">Model interpretation</th></tr></thead><tbody>
 <tr><td>Known forecasts</td><td>Outdoor weather and background load profiles are given over the event.</td></tr>
 <tr><td>Centralized scheduling</td><td>One VPP optimizer determines the complete schedule before dispatch.</td></tr>
@@ -30,20 +33,20 @@
 <tr><td>Fixed horizon</td><td>Six hours from 12:00 to 18:00 EST on January 25, 2026, in 24 intervals.</td></tr>
 <tr><td>Deterministic formulation</td><td>One trajectory of forecast inputs is used with no probability model.</td></tr>
 </tbody></table>
-<p>The result is a deterministic open-loop schedule. Its use of a fixed forecast isolates the optimization choices for the specified scenario. <a href="#ref-model">[2]</a></p>
+<p>The result is a deterministic open-loop schedule. A fixed forecast isolates the scheduling decisions for this scenario. Forecast uncertainty would require a robust or stochastic formulation, or updates to the schedule during the event. <a href="#ref-model">[2]</a></p>
 <h3>Building thermal dynamics</h3>
-<p>The 2R2C equivalent circuit represents indoor air and building thermal mass as separate states. One thermal resistance connects the outdoor environment to indoor air, and a second connects indoor air to thermal mass. Both nodes have thermal capacitance. The air responds quickly to a change in heating, while the mass exchanges stored heat with the air more slowly. Both mechanisms affect how much load can be deferred before indoor air must recover. Thermal parameters stay fixed throughout the event. <a href="#ref-building">[3]</a></p>
+<p>The 2R2C equivalent circuit represents indoor air and building thermal mass as separate states. One thermal resistance connects the outdoor environment to indoor air, and a second connects indoor air to thermal mass. Both nodes have thermal capacitance. The air responds quickly to a change in heating, while the mass exchanges stored heat with the air more slowly. Both mechanisms affect how much load can be deferred before indoor air must recover. Thermal parameters stay fixed throughout the event. The two states capture aggregate air and mass responses at the house level. Resolving room-level differences or detailed occupancy would require additional states or inputs. <a href="#ref-building">[3]</a></p>
 <figure class="numbered"><figcaption>Figure 1. 2R2C thermal network</figcaption><img src="assets/svg/01-thermal.svg" alt="Outdoor temperature connects through exterior resistance to indoor air, which connects through air-to-mass resistance to the thermal mass. Each indoor node has thermal capacitance, and heat pump output enters the air node."></figure>
 <h3>Heat pump response</h3>
 <p>For a household and interval, outdoor temperature sets the coefficient of performance and available maximum electrical power. The affine thermostat model connects the setpoint and indoor state to continuously controllable power. The model aggregates equipment response over each interval. Auxiliary resistance heating and discrete compressor switching are outside that representation. <a href="#ref-building">[3]</a> <a href="#ref-equipment">[7]</a></p>
 <div class="math"><img src="assets/svg/heat.svg" alt="Thermal power equals the coefficient of performance times heat pump electrical power."></div>
 <p><i>P</i> is electrical power in kW and <i>Q</i><sup>heat</sup> is useful heat in kW thermal. The outdoor temperature dependence enters through the coefficient of performance and equipment capacity.</p>
 <h3>Distribution feeder</h3>
-<p>The electrical model is a balanced, radial feeder with fixed topology, known background loads and lossless LinDistFlow. The Baran–Wu 33-bus benchmark supplies reproducible electrical parameters and connectivity. The New England inputs supply event conditions. <a href="#ref-feeder">[4]</a> <a href="#ref-matpower">[6]</a></p>
+<p>The electrical model is a balanced, radial feeder with fixed topology, known background loads and lossless LinDistFlow. The Baran–Wu 33-bus benchmark supplies reproducible electrical parameters and connectivity. The New England inputs supply event conditions. Feeder-specific conclusions would require the topology and loading of an actual circuit. <a href="#ref-feeder">[4]</a> <a href="#ref-matpower">[6]</a></p>
 </section>
 
 <section id="overview">
-<h2>2. Optimization Overview: What Does the Optimizer Decide?</h2>
+<h2>2. Optimization Overview</h2>
 <p>The primary decisions are thermostat setpoints for every household and interval. Each setpoint acts through the thermostat response and building state to determine the heat pump electrical power. The model enforces the reduction requirement on the resulting schedule.</p>
 <div class="math"><img src="assets/svg/decision.svg" alt="Thermostat setpoint indexed by 180 households and 24 intervals, giving 4,320 setpoint decisions."></div>
 <figure class="numbered"><figcaption>Figure 2. Coupled thermostat and feeder model</figcaption><img src="assets/svg/02-coupling.svg" alt="Thermostat setpoint determines heat pump power. Heat pump power affects indoor air and thermal mass on one branch and nodal loads, branch flows, and voltages on the other."></figure>
@@ -51,9 +54,8 @@
 </section>
 
 <section id="objective">
-<h2>3. Objective Function: Balancing Compensation and Comfort</h2>
-<p>The VPP coordinates households to meet an upstream demand reduction request. Households provide flexibility in exchange for compensation, which creates an immediate operating expense. An illustrative upstream service payment belongs to the business context. Extensive temperature deviations can undermine participation over time. The objective combines the variable cash expenditure with a modeled valuation of temperature deviation. <a href="#ref-model">[2]</a></p>
-<figure class="numbered"><figcaption>Figure 3. Demand response and compensation</figcaption><img src="assets/svg/03-economic-flow.svg" alt="ISO-NE provides the upstream demand response request, the VPP coordinates households, households provide reduction, and the VPP pays household compensation."></figure>
+<h2>3. Objective Function</h2>
+<p>The objective makes two consequences of a setpoint schedule comparable. A schedule determines the variable compensation owed for delivered household reductions and the indoor temperature deviations each household experiences. The comfort term assigns those deviations a common model weight so the optimizer can trade them against the variable expenditure. <a href="#ref-model">[2]</a></p>
 <h3>Complete objective</h3>
 <p>For household <i>i</i>, <i>r</i><sub>i</sub> is the signed net event reduction in kWh, computed on 15-minute intervals with Δ<i>t</i> = 0.25 h. Household settlement uses its positive part, <i>r</i><sub>i</sub><sup>+</sup>. The portfolio requirement uses the signed values.</p>
 <div class="math"><img src="assets/svg/reduction.svg" alt="Signed reduction is the time-step-weighted sum of baseline power minus optimized power. Positive reduction is the maximum of signed reduction and zero."><img src="assets/svg/objective.svg" alt="Minimize the sum of linear and quadratic variable compensation on positive reductions plus gamma times the time-weighted sum of squared deviations from baseline indoor air temperature."></div>
@@ -61,20 +63,20 @@
 <h3>Variable compensation</h3>
 <p>The linear rate <i>c</i><sub>0</sub> is $1.50/kWh and the quadratic coefficient β is $1.25/kWh². For a household already providing a larger net reduction, the next kWh costs the aggregator more. The rising marginal rate encourages the optimizer to spread reductions across households, subject to their thermal opportunities and grid constraints. <a href="#ref-config">[5]</a></p>
 <div class="math"><img src="assets/svg/comp.svg" alt="Payment C of q equals c zero times q plus beta over two times q squared. Its slope is c zero plus beta q, with q equal to positive net reduction."></div>
-<figure class="numbered"><figcaption>Figure 4. Linear and quadratic compensation</figcaption><img src="assets/figures/04-compensation.svg" alt="Linear and quadratic compensation share the same origin and initial slope, with the quadratic curve getting steeper as positive event reduction increases."></figure>
+<figure class="numbered"><figcaption>Figure 3. Linear and quadratic compensation</figcaption><img src="assets/figures/04-compensation.svg" alt="Linear and quadratic compensation share the same origin and initial slope, with the quadratic curve getting steeper as positive event reduction increases."></figure>
 <div class="control" data-explorer="reward" hidden><label for="reward">Positive net reduction (kWh)</label> <input id="reward" type="range" min="0" max="4" step=".1" value="2"> <output for="reward" aria-live="polite"></output></div>
 <h3>Comfort penalty</h3>
-<p>Discomfort is measured relative to each household's normal-operation trajectory. Deviations in either direction increase the penalty, with larger deviations weighted disproportionately. This term represents the operator's valuation of comfort and potential retention impacts in USD-equivalent.</p>
+<p>Discomfort is measured relative to each household's normal-operation trajectory. Deviations in either direction increase the penalty, with larger deviations weighted disproportionately. This term represents the operator's valuation of comfort in USD-equivalent. A household-specific valuation would require a separate estimate of how each participant experiences temperature deviations.</p>
 <div class="math"><img src="assets/svg/comfort.svg" alt="Comfort penalty is gamma times the interval duration times the sum of squared indoor air temperature deviations from baseline across homes and intervals."></div>
 <p>Formal V3 uses γ = 1.348087 USD-equivalent/(°C²·h), equal to 0.416076 USD-equivalent/(°F²·h). If a home that would otherwise be at 68°F falls to 66°F, the 2°F deviation yields an illustrative penalty rate of 1.6643 USD-equivalent/h. Over one 15-minute interval the contribution is 0.4161 USD-equivalent. <a href="#ref-config">[5]</a></p>
-<figure class="numbered"><figcaption>Figure 5. Indoor temperature deviation and comfort penalty</figcaption><img src="assets/svg/05a-temperature-example.svg" alt="Illustrative normal indoor temperature of 68 degrees Fahrenheit and demand response temperature of 66 degrees Fahrenheit differ by 2 degrees."><img src="assets/figures/05b-penalty.svg" alt="Comfort penalty rate is a symmetric parabola around zero difference from baseline indoor air temperature."></figure>
+<figure class="numbered"><figcaption>Figure 4. Indoor temperature deviation and comfort penalty</figcaption><img src="assets/svg/05a-temperature-example.svg" alt="Illustrative normal indoor temperature of 68 degrees Fahrenheit and demand response temperature of 66 degrees Fahrenheit differ by 2 degrees."><img src="assets/figures/05b-penalty.svg" alt="Comfort penalty rate is a symmetric parabola around zero difference from baseline indoor air temperature."></figure>
 <div class="control" data-explorer="comfort" hidden><label for="comfort">Difference from baseline (°F)</label> <input id="comfort" type="range" min="-3" max="3" step=".1" value="-2"> <output for="comfort" aria-live="polite"></output></div>
 <h3>Why combine the terms?</h3>
 <p>The objective balances immediate operator expenditure with a proxy for the long-run cost of excessive discomfort. The fixed $1 participation payment per household is constant across schedules for the enrolled portfolio and sits outside the optimized objective. In the formal run, variable cash compensation totaled $487.00, the comfort term totaled 276.27 USD-equivalent, and the combined objective was 763.27 USD-equivalent. <a href="#ref-results">[9]</a></p>
 </section>
 
 <section id="constraints">
-<h2>4. Decision Variables and Operational Constraints</h2>
+<h2>4. Decision Variables &amp; Operational Constraints</h2>
 <p>The setpoint schedule has 4,320 control decisions. Affine thermostat response and thermal state equations translate them into interval electrical power, indoor air and building mass temperatures. The formal configuration also bounds thermostat commands. The following constraints define feasibility for the resulting states and loads. <a href="#ref-model">[2]</a> <a href="#ref-config">[5]</a></p>
 <h3>Portfolio energy reduction</h3>
 <p>The portfolio must deliver a cumulative reduction of at least 5% of baseline HVAC energy. The baseline totals 4,315.41 kWh, giving a 215.77 kWh study target. Individual houses and intervals can contribute different amounts to this cumulative requirement. <a href="#ref-config">[5]</a> <a href="#ref-results">[9]</a></p>
@@ -85,17 +87,17 @@
 <h3>Aggregate interval power cap</h3>
 <p>At every interval, the aggregate optimized heat pump power must remain at or below the corresponding baseline. This allows local recovery while limiting fleet-wide synchronization that could cause a new aggregate heating peak within the event. <a href="#ref-model">[2]</a></p>
 <div class="math"><img src="assets/svg/cap.svg" alt="Sum of heat pump power across households cannot exceed the corresponding baseline sum in each interval."></div>
-<figure class="numbered"><figcaption>Figure 6. Aggregate heat pump power</figcaption><img src="assets/figures/06-aggregate.svg" alt="Interval step traces show optimized portfolio power at or below baseline from noon to 18:00 EST, converging near the end."></figure>
+<figure class="numbered"><figcaption>Figure 5. Aggregate heat pump power</figcaption><img src="assets/figures/06-aggregate.svg" alt="Interval step traces show optimized portfolio power at or below baseline from noon to 18:00 EST, converging near the end."></figure>
 <h3>Terminal air temperature recovery</h3>
-<p>Every household's final indoor air temperature must be within 1°F of its normal-operation baseline. The final bound protects end-of-event conditions after earlier load deferral. It applies to indoor air. The model leaves final thermal mass unconstrained by a separate recovery band. In Figure 7, H148 finishes at 66.48°F, 1°F below baseline. <a href="#ref-model">[2]</a></p>
+<p>Every household's final indoor air temperature must be within 1°F of its normal-operation baseline. The final bound protects end-of-event conditions after earlier load deferral. It applies to indoor air. The model leaves final thermal mass unconstrained by a separate recovery band. Optimizing the subsequent recovery trajectory would require extending the event horizon. In Figure 6, H148 finishes at 66.48°F, 1°F below baseline. <a href="#ref-model">[2]</a></p>
 <div class="math"><img src="assets/svg/recovery.svg" alt="Absolute final indoor air deviation from baseline is at most one degree Fahrenheit."></div>
-<figure class="numbered"><figcaption>Figure 7. Terminal air temperature recovery in H148</figcaption><img src="assets/figures/07-recovery.svg" alt="Saved H148 baseline and optimized indoor air trajectories, with the optimized final point on the lower edge of the one-degree recovery band."></figure>
+<figure class="numbered"><figcaption>Figure 6. Terminal air temperature recovery in H148</figcaption><img src="assets/figures/07-recovery.svg" alt="Saved H148 baseline and optimized indoor air trajectories, with the optimized final point on the lower edge of the one-degree recovery band."></figure>
 </section>
 
 <section id="network">
 <h2>5. Distribution Network Integration</h2>
 <p>Changing household power changes active and reactive load at the assigned bus. The feeder responds through downstream power flows and voltage drops, so network limits are included in the scheduling problem itself. The benchmark comprises 33 buses and 32 normally closed branches, with a line-to-line voltage base of 12.66 kV and three-phase power base of 10 MVA. The benchmark static reference loads total 3,715 kW and 2,300 kvar. <a href="#ref-feeder">[4]</a> <a href="#ref-matpower">[6]</a></p>
-<figure class="numbered"><figcaption>Figure 8. Baran–Wu 33-bus feeder</figcaption><img src="assets/svg/08-topology.svg" alt="Baran–Wu benchmark with source bus 1, main path 1 to 18, lateral paths 2–19–20–21–22, 3–23–24–25, and 6–26–27–28–29–30–31–32–33. Five open ties are listed separately."></figure>
+<figure class="numbered"><figcaption>Figure 7. Baran–Wu 33-bus feeder</figcaption><img src="assets/svg/08-topology.svg" alt="Baran–Wu benchmark with source bus 1, main path 1 to 18, lateral paths 2–19–20–21–22, 3–23–24–25, and 6–26–27–28–29–30–31–32–33. Five open ties are listed separately."></figure>
 <h3>From household power to branch flows</h3>
 <p>At each bus, the fixed electrical background is derived from the scaled reference load after removing mapped baseline heat pump power. The optimizer adds the scheduled heat pumps at their assigned buses with a 0.98 lagging power factor. With <i>H</i><sub>n</sub> denoting the households assigned to bus <i>n</i>, nodal loads become:</p>
 <div class="math"><img src="assets/svg/nodal.svg" alt="Active nodal load equals background active load plus household electrical power. Reactive nodal load equals background reactive load plus the household active power sum times tangent of arccosine 0.98."></div>
@@ -105,17 +107,17 @@
 <p>Each bus and interval must meet the voltage range, expressed in squared units internally. Each branch and interval must satisfy its apparent-power limit. The first five closed branches from 1–2 through 5–6 use a 6,000 kVA limit, and the other 27 use 2,600 kVA. The original MATPOWER case omits active branch ratings. These limits are VelaGrid study settings. <a href="#ref-feeder">[4]</a> <a href="#ref-matpower">[6]</a></p>
 <div class="math"><img src="assets/svg/voltage.svg" alt="Squared voltage at each bus is bounded by the squares of 0.90 and 1.05 per unit."><img src="assets/svg/branch.svg" alt="Apparent branch flow, the Euclidean norm of active and reactive flow, is at most the branch capacity."></div>
 <p>In the optimized schedule, minimum bus voltage is 0.9163 pu and maximum branch loading is 72.52% of its applicable rating. <a href="#ref-results">[9]</a></p>
-<figure class="numbered"><figcaption>Figure 9. Bus voltage ranges</figcaption><img src="assets/figures/09-voltage.svg" alt="Each bus's observed voltage range across the 24 intervals lies between the 0.90 and 1.05 per-unit limits."></figure>
+<figure class="numbered"><figcaption>Figure 8. Bus voltage ranges</figcaption><img src="assets/figures/09-voltage.svg" alt="Each bus's observed voltage range across the 24 intervals lies between the 0.90 and 1.05 per-unit limits."></figure>
 </section>
 
 <section id="solution">
-<h2>6. Convexity and Solution Method</h2>
+<h2>6. Convexity &amp; Solution Method</h2>
 <p>The compensation and comfort terms are convex quadratics in their respective variables. With a fixed weather trajectory, thermostat response, discrete thermal transitions, nodal aggregation, and lossless LinDistFlow are affine. The signed reduction requirement, settlement bounds, equipment bounds, aggregate cap, voltage bounds and terminal recovery inequalities are linear. The apparent-power limits take second-order cone form. Together these produce a convex quadratic-objective problem with conic constraints. <a href="#ref-model">[2]</a></p>
 <p>CVXPY canonicalizes the problem and CLARABEL solves its conic representation. The formal validation checks the consistency of the baseline, household temperature and equipment feasibility, event reduction, interval power, terminal recovery, bus voltage and branch capacity. These checks evaluate the solution against the modeled scenario and constraints. <a href="#ref-model">[2]</a> <a href="#ref-results">[9]</a></p>
 </section>
 
 <section id="duals">
-<h2>7. Dual Analysis and Sensitivity</h2>
+<h2>7. Dual Analysis &amp; Sensitivity</h2>
 <p>The dual variables quantify which operating boundaries are locally costly. For inequality residuals <i>g</i>(<i>x</i>) ≤ 0, the inequality contribution to the Lagrangian takes the form below. A constraint of the form <i>g</i><sub>k</sub>(<i>x</i>) − <i>b</i><sub>k</sub> ≤ 0 has marginal objective sensitivity −λ<sub>k</sub> to an increase in its upper bound, under the regularity conditions for local sensitivity. A larger required reduction tightens its lower bound and raises the objective. <a href="#ref-results">[9]</a></p>
 <div class="math"><img src="assets/svg/lagrangian.svg" alt="The inequality part of the Lagrangian is the objective plus the dual multiplier vector transposed times the inequality residual vector."></div>
 <h3>Demand reduction</h3>
@@ -133,22 +135,11 @@
 <table><thead><tr><th scope="col">Perturbed boundary</th><th scope="col">Relative error</th></tr></thead><tbody><tr><td>Portfolio DR requirement</td><td>2.265 × 10⁻⁷%</td></tr><tr><td>Final interval aggregate power cap</td><td>0.397%</td></tr><tr><td>H026 terminal lower bound</td><td>0.099%</td></tr></tbody></table>
 </section>
 
-<section id="limitations">
-<h2>8. Limitations and Future Directions</h2>
-<p><strong>Forecasts and event timing.</strong> The schedule assumes known inputs. Robust, stochastic, or rolling schedules could address forecast errors. The current horizon ends with a terminal air temperature condition. Extending the horizon would let the model examine post-event recovery.</p>
-<p><strong>Thermal and equipment resolution.</strong> The 2R2C model represents air and mass in aggregate. Room-level temperature differences, detailed occupancy, explicit switching and auxiliary equipment behavior would require additional inputs and states.</p>
-<p><strong>Feeder and comfort valuation.</strong> The radial benchmark is a reproducible test system for the New England scenario. A mapped circuit would support feeder-specific conclusions. A common comfort weight isolates the thermal tradeoffs in formal V3. Heterogeneous comfort valuation and participation behavior remain future research questions.</p>
-</section>
-
-<section id="conclusion">
-<h2>9. Conclusion</h2>
-<p>VelaGrid formulates residential heat pump scheduling as a convex, network-constrained optimization problem. Thermal dynamics and weather-dependent heat pump characteristics connect household thermostat decisions to electricity use. Increasing marginal compensation, comfort penalties, aggregate bounds, terminal recovery, and distribution limits determine which changes are feasible and worth making.</p>
-<p>The formal run meets the portfolio reduction target within the modeled household and feeder limits. Its dual analysis identifies required reduction, late-event aggregate power, and terminal temperature recovery as the constraints shaping marginal operating costs in this scenario.</p>
-</section>
+<p>Section 3 shows how the VelaGrid platform presents the modeled dispatch, including household temperature and power trajectories, portfolio demand reduction, and feeder operating conditions.</p>
 
 <footer id="references"><h2>References</h2>
 <ol class="refs">
-<li id="ref-data"><a href="https://github.com/okabe520/cold-snap-heat-pump-vpp/blob/main/DATA_SOURCES.md">VelaGrid data sources</a>. Input provenance and study parameters. Weather and solar sources include the <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa Environmental Mesonet</a> and <a href="https://power.larc.nasa.gov/docs/services/api/temporal/hourly/">NASA POWER hourly API</a>. Internal-gains background is documented by <a href="https://hes-documentation.lbl.gov/calculation-methodology/calculation-of-energy-consumption/heating-and-cooling-calculation/internal-gains">LBNL Home Energy Saver</a>.</li>
+<li id="ref-data"><a href="https://github.com/okabe520/cold-snap-heat-pump-vpp/blob/main/DATA_SOURCES.md">VelaGrid data sources</a>. Project inputs and study settings.</li>
 <li id="ref-model"><a href="https://github.com/okabe520/cold-snap-heat-pump-vpp/blob/main/src/optimization.py">VelaGrid optimizer</a>. Objective, constraints, and solver implementation.</li>
 <li id="ref-building"><a href="https://github.com/okabe520/cold-snap-heat-pump-vpp/blob/main/src/building_model.py">VelaGrid building thermal model</a>. Thermal states and discretization.</li>
 <li id="ref-feeder"><a href="https://github.com/okabe520/cold-snap-heat-pump-vpp/blob/main/src/feeder_model.py">VelaGrid distribution feeder model</a>. Network quantities and linearized flows.</li>
