@@ -105,26 +105,7 @@
 <p>CVXPY canonicalizes the problem and CLARABEL solves its conic representation. The formal validation checks the consistency of the baseline, household temperature and equipment feasibility, event reduction, interval power, terminal recovery, bus voltage and branch capacity. <a href="#ref-model">[2]</a> <a href="#ref-results">[9]</a></p>
 </section>
 
-<section id="duals">
-<h2>Dual Analysis &amp; Sensitivity</h2>
-<p>Once the convex optimization problem is solved, its dual variables reveal which operating constraints are locally limiting the optimal schedule. For inequality residuals <i>g</i>(<i>x</i>) ≤ 0, the inequality contribution to the Lagrangian takes the form below. A constraint of the form <i>g</i><sub>k</sub>(<i>x</i>) − <i>b</i><sub>k</sub> ≤ 0 has marginal objective sensitivity −λ<sub>k</sub> to an increase in its upper bound, under the regularity conditions for local sensitivity. A larger required reduction tightens its lower bound and raises the objective. <a href="#ref-results">[9]</a></p>
-<div class="math"><img src="assets/svg/lagrangian.svg" alt="The inequality part of the Lagrangian is the objective plus the dual multiplier vector transposed times the inequality residual vector."></div>
-<h3>Demand reduction</h3>
-<p>At the formal optimum, the demand reduction multiplier is <strong>7.00605149 USD-equivalent/kWh</strong>. This is the local slope of the combined compensation-and-comfort objective with respect to the required event reduction. A finite-difference decomposition estimates the marginal variable cash compensation at <strong>$3.0820/kWh</strong> and the marginal comfort contribution at <strong>3.9240 USD-equivalent/kWh</strong>. <a href="#ref-results">[9]</a></p>
-<h3>Aggregate power cap</h3>
-<table><thead><tr><th scope="col">Binding interval (EST)</th><th scope="col">Objective benefit of local relaxation (USD-equivalent/kW)</th></tr></thead><tbody><tr><td>17:30–17:45</td><td>0.06906484</td></tr><tr><td>17:45–18:00</td><td>1.03988293</td></tr></tbody></table>
-<p>Additional power headroom has the highest modeled marginal value during the final interval, when the remaining opportunity to restore indoor air before the terminal boundary is shortest. <a href="#ref-results">[9]</a></p>
-<h3>Terminal temperature</h3>
-<p>The recovery lower bound binds for all 180 households. The upper bounds have negligible multipliers. The table reports objective benefit per degree of local relaxation of the lower bound. Converting the C-based multiplier to a per-°F slope divides by 1.8. <a href="#ref-results">[9]</a></p>
-<table><thead><tr><th scope="col">Statistic</th><th scope="col">USD-equivalent/°C</th><th scope="col">USD-equivalent/°F</th></tr></thead><tbody><tr><td>Minimum</td><td>2.710365</td><td>1.505758</td></tr><tr><td>Median</td><td>2.990268</td><td>1.661260</td></tr><tr><td>Mean</td><td>3.087787</td><td>1.715437</td></tr><tr><td>Maximum</td><td>3.735946</td><td>2.075525</td></tr></tbody></table>
-<h3>Network constraints</h3>
-<p>Voltage and branch capacity constraints have slack in the formal dispatch and numerically negligible multipliers. Their inclusion ensures the schedule is feasible on the modeled feeder. At this operating point, marginal tightening can use the available slack before changing the objective. <a href="#ref-results">[9]</a></p>
-<h3>Finite-difference checks</h3>
-<p>Each check perturbs a constraint boundary and resolves the optimization. The comparison uses the derivative implied by the original dual, with sign determined by the direction of relaxation or tightening. <a href="#ref-results">[9]</a></p>
-<table><thead><tr><th scope="col">Perturbed boundary</th><th scope="col">Relative error</th></tr></thead><tbody><tr><td>Portfolio DR requirement</td><td>2.265 × 10⁻⁷%</td></tr><tr><td>Final interval aggregate power cap</td><td>0.397%</td></tr><tr><td>H026 terminal lower bound</td><td>0.099%</td></tr></tbody></table>
-</section>
-
-<p>The VelaGrid platform then shows how the modeled dispatch translates into household temperature and power trajectories, portfolio demand reduction, and feeder operating conditions.</p>
+<p>The resulting formulation brings household thermal dynamics, demand response economics, and distribution network operating limits into a single convex optimization problem. With the mathematical model established and its solution method defined, the next section turns to the VelaGrid platform and the optimization results it presents.</p>
 
 <footer id="references"><h2>References</h2>
 <ol class="refs">
