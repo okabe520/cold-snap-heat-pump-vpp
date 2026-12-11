@@ -1,0 +1,46 @@
+name: VelaGrid V3 Windows portable offline package
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/v3-portable-offline.yml'
+      - 'scripts/package_v3_portable_windows.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Bundle self-contained Python and real V3 optimization app
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+          cache: pip
+      - name: Build and exercise portable VelaGrid with local interpreter
+        shell: pwsh
+        run: python scripts/package_v3_portable_windows.py
+      - name: Upload complete Windows portable ZIP and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelaGrid_V3_Portable_Windows_Offline
+          path: |
+            dist/VelaGrid_V3_Portable_Windows_Offline.zip
+            dist/VelaGrid_V3_Portable_Windows_Offline.manifest.json
+          retention-days: 10
+          if-no-files-found: warn
+      - name: Upload backend startup and test logs if failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelaGrid_V3_Portable_Build_Logs
+          path: portable-build/*.log
+          if-no-files-found: ignore
